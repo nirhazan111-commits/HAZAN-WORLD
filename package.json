@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.18.0"},"description":"HAZAN WORLD multiplayer server — one shared world for 10+ players (WebSocket)","engines":{"node":">=18"},"main":"server.js","name":"hazan-world-server","scripts":{"start":"node server.js"},"type":"commonjs","version":"1.0.0"}
