@@ -32,7 +32,7 @@ input{font-family:inherit}
 .chip b{color:var(--gold2)}
 .curIcon{width:26px;height:26px;border-radius:7px;object-fit:contain;display:inline-block;flex:none;vertical-align:-7px;background:radial-gradient(ellipse at 50% 45%,rgba(255,215,94,.28),rgba(0,0,0,.35) 75%)}
 .chip .curIcon,.price .curIcon{width:19px;height:19px}
-#nameInput{background:rgba(8,13,8,.72);border:1px solid var(--line);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;width:110px;text-align:center}
+#nameInput{background:rgba(8,13,8,.72);border:1px solid var(--line);color:#fff;border-radius:999px;padding:6px 12px;font-size:16px;font-weight:800;width:134px;text-align:center}
 .iconBtn{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:rgba(8,13,8,.72);color:#fff;font-size:21px;font-weight:900;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
 #helpBtn{background:linear-gradient(180deg,#ffd75e,#e89b00);color:#241600;border:none;box-shadow:0 4px 16px rgba(245,185,33,.5)}
 #lobbyTitle{text-align:center;margin-top:2px;pointer-events:none}
@@ -50,7 +50,7 @@ input{font-family:inherit}
 #squadPlusL{inset-inline-end:8px}
 @media(max-height:520px){.squadPlus{top:54%}.squadPlus .sqPlus{width:56px;height:56px;font-size:32px}.squadPlus .sqLbl{font-size:11px}}
 /* ---------- friends panel ---------- */
-.friendInput{flex:1;min-width:0;background:rgba(255,255,255,.1);border:1px solid var(--line);color:#fff;border-radius:11px;padding:12px;font-size:15px;font-weight:800;user-select:text;-webkit-user-select:text;text-align:center}
+.friendInput{flex:1;min-width:0;background:rgba(255,255,255,.1);border:1px solid var(--line);color:#fff;border-radius:11px;padding:12px;font-size:16px;font-weight:800;user-select:text;-webkit-user-select:text;text-align:center}
 .statusDot{width:10px;height:10px;border-radius:50%;flex:none}
 .statusDot.on{background:#58b368;box-shadow:0 0 8px #58b368}
 .statusDot.off{background:#79828a}
@@ -75,7 +75,7 @@ input{font-family:inherit}
 #partyHint{font-size:11.5px;color:#b9cdb0;font-weight:700;line-height:1.45;text-align:center}
 @media(max-height:640px){#partyBox{max-height:32vh;padding:8px 10px}#partyHint{display:none}#readyBtn{min-height:37px;font-size:14px}}
 #lobbyBar{display:flex;gap:9px;align-items:stretch;justify-content:center;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px) + 14px);flex-wrap:wrap}
-@media(max-width:760px){#lobbyBar{display:grid;grid-template-columns:1fr 1fr;gap:9px}#playBtn{grid-column:1/-1;order:-1;min-height:62px}.lbtn{min-height:58px;font-size:15px;min-width:0}#nameInput{width:96px;padding:6px 8px}.chip{padding:5px 9px;font-size:12px}.iconBtn{width:44px;height:44px}}
+@media(max-width:760px){#lobbyBar{display:grid;grid-template-columns:1fr 1fr;gap:9px}#playBtn{grid-column:1/-1;order:-1;min-height:62px}.lbtn{min-height:58px;font-size:15px;min-width:0}#nameInput{width:118px;padding:6px 8px}.chip{padding:5px 9px;font-size:12px}.iconBtn{width:44px;height:44px}}
 .lbtn{background:rgba(14,21,14,.9);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:14px;font-weight:800;min-height:54px;min-width:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .lbtn small{font-size:11px;color:#b9cdb0;font-weight:700}
 .lbtn:active{background:rgba(60,90,55,.9)}
@@ -105,7 +105,7 @@ input{font-family:inherit}
 .meter.xp{width:100%;flex:none}.meter.xp .bar{height:5px}
 #statMoney{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;align-items:flex-start;width:100%}
 #statMoney span{display:inline-flex;align-items:center;gap:5px}
-#minimap{pointer-events:auto;cursor:pointer;position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;width:112px;height:112px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(10,18,10,.6);box-shadow:0 4px 16px rgba(0,0,0,.45)}
+#minimap{pointer-events:auto;cursor:pointer;position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;width:158px;height:158px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(10,18,10,.6);box-shadow:0 4px 16px rgba(0,0,0,.45)}
 #minimap:active{transform:scale(.95);border-color:var(--gold)}
 /* ---------- big map (tap the minimap) ---------- */
 #bigMap{position:fixed;inset:0;z-index:55;background:rgba(5,9,5,.9);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px) + 10px);touch-action:none;overscroll-behavior:none}
@@ -138,7 +138,7 @@ input{font-family:inherit}
 #reloadBtn{width:56px;height:56px;bottom:calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px) + 168px);right:106px}
 #bandageBtn{width:60px;height:60px;bottom:calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px) + 202px);right:28px;background:rgba(30,110,60,.58)}
 #bandageBtn b{color:var(--gold2);font-size:13px;line-height:1}
-#sideBtns{position:absolute;top:calc(env(safe-area-inset-top,0px) + 132px);left:10px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+#sideBtns{position:absolute;top:calc(env(safe-area-inset-top,0px) + 176px);left:10px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
 .sbtn{width:52px;height:52px;border-radius:15px;border:1.5px solid rgba(255,255,255,.38);background:rgba(10,16,10,.62);color:#fff;font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;backdrop-filter:blur(4px)}
 .sbtn:active{background:rgba(245,185,33,.8);color:#241600}
 .sbtn svg{width:21px;height:21px}
@@ -176,8 +176,8 @@ input{font-family:inherit}
  #statTop{font-size:10.5px}
  .meter{width:100%;flex:none;font-size:9px}
  #statMoney{font-size:10.5px;gap:3px}
- #minimap{width:88px;height:88px}
- #sideBtns{top:calc(env(safe-area-inset-top,0px) + 108px);left:9px}
+ #minimap{width:126px;height:126px}
+ #sideBtns{top:calc(env(safe-area-inset-top,0px) + 142px);left:9px}
  .sbtn{width:48px;height:48px}
  #objective{top:calc(env(safe-area-inset-top,0px) + 130px);left:calc(50% + 24px);font-size:11.5px;max-width:calc(100vw - 96px)}
  #compass{display:none}
@@ -193,8 +193,8 @@ input{font-family:inherit}
  #statAmmo{font-size:12.5px}
 }
 @media(max-height:500px){
- #sideBtns{top:calc(env(safe-area-inset-top,0px) + 104px)}
- #minimap{width:84px;height:84px}
+ #sideBtns{top:calc(env(safe-area-inset-top,0px) + 132px)}
+ #minimap{width:118px;height:118px}
  #bandageBtn{bottom:calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px) + 196px)}
 }
 /* ---------- panels ---------- */
@@ -256,8 +256,8 @@ input{font-family:inherit}
 .bpStripHead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0 2px;font-size:17px;font-weight:900;color:#ffe9a8}
 .bpStripHead .sub2{font-size:12.5px;color:#b9cdb0;font-weight:800}
 /* ---------- home break-in alert (fires 20s after the intruder gets in) ---------- */
-#homeAlert{position:absolute;top:17%;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;background:linear-gradient(180deg,#b01a12,#6d0d08);border:2px solid #ff8a7a;color:#fff;font-weight:900;font-size:16.5px;line-height:1.45;padding:13px 22px;border-radius:16px;text-align:center;max-width:92vw;box-shadow:0 12px 38px rgba(0,0,0,.65);animation:alertPulse .65s ease-in-out infinite alternate}
-#homeAlert small{display:block;font-size:12.5px;font-weight:800;color:#ffd9d4}
+#homeAlert{position:absolute;top:17%;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;background:linear-gradient(180deg,#b01a12,#6d0d08);border:1.5px solid #ff8a7a;color:#fff;font-weight:900;font-size:13.5px;line-height:1.4;padding:9px 16px;border-radius:12px;text-align:center;max-width:88vw;box-shadow:0 8px 24px rgba(0,0,0,.55);animation:alertPulse .65s ease-in-out infinite alternate}
+#homeAlert small{display:block;font-size:11.5px;font-weight:800;color:#ffd9d4}
 @keyframes alertPulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.05)}}
 @media(prefers-reduced-motion:reduce){#homeAlert{animation:none}}
 /* ---------- online status + owner raid alert + chat ---------- */
@@ -267,9 +267,18 @@ input{font-family:inherit}
 #netStatus.connecting i{background:#f5b921;box-shadow:0 0 8px #f5b921;animation:alertPulse .6s ease-in-out infinite alternate}
 #netStatus.off i{background:#e5483c}
 @media(max-width:760px){#netStatus{top:calc(env(safe-area-inset-top,0px) + 100px)}}
-#raidAlert{position:absolute;top:30%;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;background:linear-gradient(180deg,#b01a12,#6d0d08);border:2px solid #ff8a7a;color:#fff;font-weight:900;font-size:17px;line-height:1.45;padding:13px 22px;border-radius:16px;text-align:center;max-width:92vw;box-shadow:0 12px 38px rgba(0,0,0,.65);animation:alertPulse .65s ease-in-out infinite alternate}
-#raidAlert small{display:block;font-size:12.5px;font-weight:800;color:#ffd9d4}
+#raidAlert{position:absolute;top:24%;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;background:linear-gradient(180deg,#b01a12,#6d0d08);border:1.5px solid #ff8a7a;color:#fff;font-weight:900;font-size:13px;line-height:1.4;padding:8px 15px;border-radius:12px;text-align:center;max-width:86vw;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#raidAlert small{display:block;font-size:11px;font-weight:800;color:#ffd9d4}
 @media(prefers-reduced-motion:reduce){#raidAlert{animation:none}}
+/* ---------- knocked (downed) banner — the intruder's own screen ---------- */
+#downedBanner{position:absolute;top:38%;left:50%;transform:translateX(-50%);z-index:31;pointer-events:none;background:linear-gradient(180deg,#5a0d08,#2a0503);border:2px solid #ff8a7a;color:#fff;font-weight:900;font-size:19px;line-height:1.45;padding:14px 24px;border-radius:16px;text-align:center;max-width:92vw;box-shadow:0 12px 38px rgba(0,0,0,.7)}
+#downedBanner b{color:#ffd75e;font-size:24px}
+#downedBanner small{display:block;font-size:12.5px;font-weight:800;color:#ffd9d4;margin-top:3px}
+/* ---------- revive progress — small, white and clean ---------- */
+#reviveBar{position:absolute;top:19%;left:50%;transform:translateX(-50%);z-index:31;pointer-events:none;text-align:center}
+#reviveLbl{font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85);margin-bottom:6px;white-space:nowrap}
+#reviveTrack{width:168px;height:7px;margin:0 auto;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#reviveFill{display:block;height:100%;width:0%;background:#fff;border-radius:99px}
 #chatBadge{position:absolute;top:-6px;inset-inline-end:-6px;background:#c2261b;color:#fff;font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 6px;border:1.5px solid rgba(0,0,0,.4)}
 /* chat: a SMALL floating window on the LEFT side of the screen, over
    the live game — the game keeps running and stays visible around it
@@ -424,8 +433,9 @@ input{font-family:inherit}
 .createNote{color:#9fb894;font-size:12.5px;font-weight:700;text-align:center;margin:2px 0 0}
 .setRow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px;font-weight:800}
 .setRow .grow{flex:1}
-.setRow input[type=range]{width:150px;accent-color:var(--gold)}
-.setRow select,.setRow input[type=text]{background:rgba(255,255,255,.1);border:1px solid var(--line);color:#fff;border-radius:10px;padding:11px 12px;font-size:15px;font-weight:800}
+.setRow input[type=range]{width:min(176px,42vw);accent-color:var(--gold);min-height:34px}
+.setRow .setVal{min-width:52px;text-align:center;color:var(--gold2);font-size:15px}
+.setRow select,.setRow input[type=text]{background:rgba(255,255,255,.1);border:1px solid var(--line);color:#fff;border-radius:10px;padding:11px 12px;font-size:16px;font-weight:800}
 .setRow input[type=text]{width:150px;text-align:center;direction:ltr}
 .smallBtn{background:#2e4a2c;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:11px 18px;font-size:14.5px;font-weight:900;min-height:46px}
 .smallBtn.danger{background:#6b1f1a}
@@ -462,7 +472,7 @@ html,body{height:var(--appH)}
 #sideBtns{left:calc(var(--sal) + 10px)}
 #sideList{max-height:calc(var(--appH) - 212px);overflow-y:auto;overflow-x:hidden;padding:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #sideList::-webkit-scrollbar{display:none}
-#joyBase{left:calc(var(--sal) + 18px)}
+#joyBase{left:calc(var(--sal) + 38px)}
 #statCard{right:calc(var(--sar) + 10px)}
 #fireBtn{right:calc(var(--sar) + 16px)}
 #jumpBtn{right:calc(var(--sar) + 120px)}
@@ -479,7 +489,7 @@ html,body{height:var(--appH)}
  #sideList{display:grid;grid-template-columns:repeat(2,46px);gap:6px;max-height:calc(var(--appH) - 168px)}
  .sbtn{width:46px;height:46px;font-size:9.5px;border-radius:13px}
  .sbtn svg{width:19px;height:19px}
- #joyBase{width:118px;height:118px;bottom:calc(var(--sab) + var(--bottom-padding,0px) + 12px)}
+ #joyBase{width:118px;height:118px;bottom:calc(var(--sab) + var(--bottom-padding,0px) + 40px)}
  #joyKnob{width:52px;height:52px}
  #statCard{width:min(182px,calc(100vw - 118px))}
  #objective{top:calc(var(--sat) + 40px)}
@@ -527,7 +537,7 @@ html,body{height:var(--appH)}
    4) Feedback: a direction arrow on the ring points where you push, and
       at full push (sprint) the ring and knob turn gold. */
 #joyZone{position:absolute;left:0;bottom:0;width:46%;height:47%;z-index:10;pointer-events:auto;touch-action:none}
-#joyBase{width:112px;height:112px;left:calc(var(--sal) + 14px);bottom:calc(var(--sab) + var(--bottom-padding,0px) + 14px);z-index:12;pointer-events:none;background:radial-gradient(circle,rgba(10,16,10,.18) 0 52%,rgba(255,255,255,.09) 53% 78%,rgba(10,16,10,.30) 100%);border:2px solid rgba(255,255,255,.38);opacity:.55;transform:scale(.96);transition:opacity .18s,transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(3px)}
+#joyBase{width:112px;height:112px;left:calc(var(--sal) + 38px);bottom:calc(var(--sab) + var(--bottom-padding,0px) + 48px);z-index:12;pointer-events:none;background:radial-gradient(circle,rgba(10,16,10,.18) 0 52%,rgba(255,255,255,.09) 53% 78%,rgba(10,16,10,.30) 100%);border:2px solid rgba(255,255,255,.38);opacity:.55;transform:scale(.96);transition:opacity .18s,transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(3px)}
 #joyBase.returning{transition:left .22s ease,top .22s ease,opacity .18s,transform .18s,border-color .18s}
 #joyBase.active{opacity:1;transform:scale(1);border-color:rgba(255,255,255,.75);box-shadow:0 6px 22px rgba(0,0,0,.5),inset 0 0 26px rgba(255,255,255,.08)}
 #joyBase.sprint{border-color:var(--gold);box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 18px rgba(245,185,33,.55),inset 0 0 26px rgba(245,185,33,.16)}
@@ -564,7 +574,7 @@ html,body{height:var(--appH)}
 #hotbar{z-index:25}
 .cbtn{z-index:20}
 @media(max-height:640px){
- #joyBase{width:102px;height:102px;left:calc(var(--sal) + 12px);bottom:calc(var(--sab) + var(--bottom-padding,0px) + 10px)}
+ #joyBase{width:102px;height:102px;left:calc(var(--sal) + 32px);bottom:calc(var(--sab) + var(--bottom-padding,0px) + 40px)}
  #joyKnob{width:50px;height:50px}
  #sideBtns{gap:5px}
  .sbtn{width:44px;height:44px}
@@ -650,7 +660,7 @@ html,body{height:var(--appH)}
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div id="dmgVin"></div>
-  <canvas id="minimap" width="224" height="224" role="button" aria-label="פתיחת מפת המשחק"></canvas>
+  <canvas id="minimap" width="340" height="340" role="button" aria-label="פתיחת מפת המשחק"></canvas>
   <div id="compass">W · NW · N · NE · E</div>
   <div id="objective"></div>
   <div id="statCard">
@@ -668,6 +678,8 @@ html,body{height:var(--appH)}
   <div id="netStatus" class="off"><i></i><span id="netStatusTxt">אופליין</span></div>
   <div id="rotateHint"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd75e" stroke-width="2.2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>סובב את הטלפון הצידה — מסך רחב ומלא</div>
   <div id="raidAlert" class="hidden">🚨 פורצים לך לבית!<small id="raidAlertSub"></small></div>
+  <div id="downedBanner" class="hidden">💀 אתה בנוק! נשארו <b id="downedSecs">40</b> שניות<small id="downedSub"></small></div>
+  <div id="reviveBar" class="hidden"><div id="reviveLbl">מרים מנוק…</div><div id="reviveTrack"><span id="reviveFill"></span></div></div>
   <div id="adsZoom" class="hidden">×3</div>
   <div id="scopeView" class="hidden"><div class="lens"><div class="retH"></div><div class="retV"></div><div class="mil b1"></div><div class="mil b2"></div><div class="mil b3"></div><div class="mil l1"></div><div class="mil r1"></div><div class="dot"></div></div></div>
   <div id="sideBtns" class="closed">
@@ -5697,7 +5709,7 @@ function defaultState(){
     ownedSkins:[0],skin:0,ownedWeapons:["knife","pistol"],vest:0,bandages:5,arrows:30,
     ammo:{pistol:96},missionsDone:0,missionDoneMap:{},bpOwned:false,bpPremium:false,bpPoints:0,bpClaimed:{},bpClaimedPremium:{},
     breakKits:0,wardrobeKits:0,lootedHouses:[],lootedSpots:{},backpack:[],bikeTrunk:[],carTrunk:[],storage:{weapons:[],bandages:0,arrows:0,ammo:{},vest:0,kits:0,wardKits:0},friends:[],
-    sens:1,quality:"mid",sound:true,seenHelp:false,autoPerf:0};
+    sens:1,quality:"mid",sound:true,vibrate:true,seenHelp:false,autoPerf:0};
 }
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 /* true only when this device has NO save at all: a brand-new player,
@@ -5800,6 +5812,8 @@ var SFX={
   zombieDie:function(){tone(rand(95,130),.5,"sawtooth",.11,-60);noiseBurst(.3,.18,500);},
   boom:function(){noiseBurst(.5,.5,320);tone(72,.55,"sine",.5,-34);setTimeout(function(){tone(1200,.07,"square",.05);},0);},
   alarm:function(){tone(880,.22,"square",.07);setTimeout(function(){tone(880,.22,"square",.07);},300);setTimeout(function(){tone(880,.22,"square",.07);},600);},
+  raidAlert:function(){ /* the break-in alert chime: a calm two-tone sine pattern — an alarm you notice, not one that scares you */
+    [0,300,650,950].forEach(function(ms,i){setTimeout(function(){tone(i%2?587:740,.3,"sine",.085);},ms);});},
   breach:function(){noiseBurst(.25,.3,900);tone(300,.15,"square",.08,-140);setTimeout(function(){tone(520,.1,"square",.07);},160);},
   hit:function(){tone(220,.07,"square",.1,-90);},
   kill:function(){tone(140,.3,"sawtooth",.1,-90);},
@@ -5869,12 +5883,42 @@ var TEX={};
 function makeTextures(){
   TEX.grass=canvasTex(512,512,function(g,w,h){
     g.fillStyle="#5d7a3c";g.fillRect(0,0,w,h);
-    for(var i=0;i<15000;i++){g.fillStyle=["#4d6a30","#6d8a46","#7d9a52","#557238"][i%4];g.fillRect(Math.random()*w,Math.random()*h,2,4);}
+    /* large soft tonal patches first — a lawn is never one flat green */
+    for(var p=0;p<46;p++){
+      var px=Math.random()*w,py=Math.random()*h,pr=rand(30,95);
+      var pg=g.createRadialGradient(px,py,2,px,py,pr);
+      var pc=["rgba(70,95,44,.35)","rgba(112,140,70,.30)","rgba(88,110,52,.32)","rgba(126,138,74,.22)"][p%4];
+      pg.addColorStop(0,pc);pg.addColorStop(1,"rgba(0,0,0,0)");
+      g.fillStyle=pg;g.beginPath();g.arc(px,py,pr,0,7);g.fill();
+    }
+    /* thousands of individual blades, varied height and tone */
+    for(var i=0;i<15000;i++){
+      g.fillStyle=["#4d6a30","#6d8a46","#7d9a52","#557238","#87a658"][i%5];
+      var bx=Math.random()*w,by=Math.random()*h,bh=rand(2.5,5.5);
+      g.fillRect(bx,by,1.6,bh);
+    }
+    /* dry warm patches + a whisper of tiny wildflowers */
     for(var j=0;j<26;j++){g.fillStyle="rgba(120,100,60,.25)";g.beginPath();g.arc(Math.random()*w,Math.random()*h,rand(6,20),0,7);g.fill();}
+    for(var f=0;f<130;f++){
+      g.fillStyle=["rgba(240,240,230,.75)","rgba(245,215,120,.8)","rgba(215,190,235,.7)"][f%3];
+      g.beginPath();g.arc(Math.random()*w,Math.random()*h,1.3,0,7);g.fill();
+    }
   },90,90);
   TEX.dirt=canvasTex(512,512,function(g,w,h){
     g.fillStyle="#8a7350";g.fillRect(0,0,w,h);
+    for(var p2=0;p2<30;p2++){
+      var dx=Math.random()*w,dy=Math.random()*h,dr=rand(24,80);
+      var dg=g.createRadialGradient(dx,dy,2,dx,dy,dr);
+      dg.addColorStop(0,["rgba(110,90,60,.35)","rgba(160,138,100,.28)","rgba(96,78,52,.3)"][p2%3]);dg.addColorStop(1,"rgba(0,0,0,0)");
+      g.fillStyle=dg;g.beginPath();g.arc(dx,dy,dr,0,7);g.fill();
+    }
     for(var i=0;i<2600;i++){g.fillStyle=["#7a6444","#9a8260","#6e5a3c"][i%3];g.fillRect(Math.random()*w,Math.random()*h,3,3);}
+    /* small stones: a dark base with a lit top edge */
+    for(var s2=0;s2<240;s2++){
+      var sx=Math.random()*w,sy=Math.random()*h,sr=rand(1.5,3.6);
+      g.fillStyle="rgba(60,48,34,.55)";g.beginPath();g.arc(sx,sy+sr*.35,sr,0,7);g.fill();
+      g.fillStyle="rgba(196,178,148,.85)";g.beginPath();g.arc(sx,sy,sr,0,7);g.fill();
+    }
   },6,60);
   TEX.asphalt=canvasTex(256,256,function(g,w,h){
     g.fillStyle="#3c4043";g.fillRect(0,0,w,h);
@@ -5883,20 +5927,63 @@ function makeTextures(){
   },1,40);
   TEX.plaster=function(base,trim){return canvasTex(256,256,function(g,w,h){
     g.fillStyle=base;g.fillRect(0,0,w,h);
+    /* soft blotches and faint weather streaks — plaster with a past */
+    for(var p=0;p<16;p++){
+      var px=Math.random()*w,py=Math.random()*h,pr=rand(22,70);
+      var pg=g.createRadialGradient(px,py,2,px,py,pr);
+      pg.addColorStop(0,p%2?"rgba(255,250,235,.10)":"rgba(40,30,20,.09)");pg.addColorStop(1,"rgba(0,0,0,0)");
+      g.fillStyle=pg;g.beginPath();g.arc(px,py,pr,0,7);g.fill();
+    }
+    for(var st=0;st<9;st++){
+      var sx=Math.random()*w;
+      var sg=g.createLinearGradient(sx,0,sx+7,0);
+      sg.addColorStop(0,"rgba(60,50,35,0)");sg.addColorStop(.5,"rgba(60,50,35,.07)");sg.addColorStop(1,"rgba(60,50,35,0)");
+      g.fillStyle=sg;g.fillRect(sx,0,7,h);
+    }
     for(var i=0;i<1500;i++){g.fillStyle="rgba(0,0,0,.05)";g.fillRect(Math.random()*w,Math.random()*h,3,3);}
+    for(var i2=0;i2<700;i2++){g.fillStyle="rgba(255,255,255,.05)";g.fillRect(Math.random()*w,Math.random()*h,2,2);}
     g.fillStyle=trim;g.fillRect(0,h-34,w,34);
     g.strokeStyle="rgba(0,0,0,.18)";for(var x=0;x<w;x+=42){g.beginPath();g.moveTo(x,h-34);g.lineTo(x,h);g.stroke();}
   },2,1);};
   TEX.roof=function(base){return canvasTex(256,256,function(g,w,h){
     g.fillStyle=base;g.fillRect(0,0,w,h);
-    for(var y=0;y<h;y+=26){g.fillStyle="rgba(0,0,0,.28)";g.fillRect(0,y+22,w,4);
-      for(var x=((y/26)%2)*21;x<w;x+=42){g.fillRect(x,y,3,26);}}
+    /* every shingle gets its own tone, a lit top edge and a shadowed lip */
+    for(var y=0;y<h;y+=26){
+      var off=((y/26)%2)*21;
+      for(var x=-42+off;x<w;x+=42){
+        var v=(Math.random()-.5)*.16;
+        g.fillStyle=v>0?("rgba(255,235,210,"+v+")"):("rgba(10,5,0,"+(-v)+")");
+        g.fillRect(x+2,y+1,38,21);
+        g.fillStyle="rgba(255,240,215,.13)";g.fillRect(x+2,y+1,38,2);
+      }
+      g.fillStyle="rgba(0,0,0,.30)";g.fillRect(0,y+22,w,4);
+      g.fillStyle="rgba(0,0,0,.20)";for(var x2=off;x2<w;x2+=42)g.fillRect(x2,y,3,26);
+    }
     for(var i=0;i<900;i++){g.fillStyle="rgba(255,255,255,.05)";g.fillRect(Math.random()*w,Math.random()*h,3,3);}
+    for(var m=0;m<7;m++){g.fillStyle="rgba(52,64,40,.16)";g.beginPath();g.arc(Math.random()*w,Math.random()*h,rand(6,16),0,7);g.fill();}
   },4,3);};
   TEX.wood=canvasTex(512,512,function(g,w,h){
     g.fillStyle="#8a6242";g.fillRect(0,0,w,h);
+    /* each plank its own tone before any grain goes on */
+    for(var px=0;px<w;px+=36){
+      var v=(Math.random()-.5)*.15;
+      g.fillStyle=v>0?("rgba(255,220,170,"+v+")"):("rgba(20,10,0,"+(-v)+")");
+      g.fillRect(px,0,36,h);
+      var sheen=g.createLinearGradient(px,0,px+36,0);
+      sheen.addColorStop(0,"rgba(0,0,0,.13)");sheen.addColorStop(.45,"rgba(255,230,190,.05)");sheen.addColorStop(1,"rgba(0,0,0,.16)");
+      g.fillStyle=sheen;g.fillRect(px,0,36,h);
+    }
     for(var x=0;x<w;x+=36){g.fillStyle="rgba(0,0,0,.3)";g.fillRect(x,0,3,h);
-      for(var i=0;i<14;i++){g.strokeStyle="rgba(60,38,20,.35)";g.beginPath();var gx=x+4+Math.random()*30;g.moveTo(gx,0);g.bezierCurveTo(gx+3,h*.3,gx-3,h*.6,gx,h);g.stroke();}}
+      for(var i=0;i<14;i++){g.strokeStyle="rgba(60,38,20,.35)";g.beginPath();var gx=x+4+Math.random()*30;g.moveTo(gx,0);g.bezierCurveTo(gx+3,h*.3,gx-3,h*.6,gx,h);g.stroke();}
+      /* a knot or two per plank */
+      if(Math.random()<.75){
+        var kx=x+rand(9,27),ky=Math.random()*h;
+        g.strokeStyle="rgba(52,32,16,.5)";g.lineWidth=1.6;
+        g.beginPath();g.ellipse(kx,ky,4.6,6.4,0,0,7);g.stroke();
+        g.beginPath();g.ellipse(kx,ky,2.2,3.2,0,0,7);g.stroke();g.lineWidth=1;
+        g.fillStyle="rgba(40,24,12,.5)";g.beginPath();g.ellipse(kx,ky,1.1,1.6,0,0,7);g.fill();
+      }
+    }
   },2,1);
   TEX.fence=canvasTex(256,128,function(g,w,h){
     g.clearRect(0,0,w,h);
@@ -5909,8 +5996,26 @@ function makeTextures(){
   },8,1);
   TEX.concrete=canvasTex(256,256,function(g,w,h){
     g.fillStyle="#9a9a94";g.fillRect(0,0,w,h);
+    /* four big stone slabs per tile, each with its own tone and a
+       bevelled edge — light catches the top, shadow pools at the grout */
+    var T=128;
+    for(var ty=0;ty<h;ty+=T)for(var tx=0;tx<w;tx+=T){
+      var v=(Math.random()-.5)*.11;
+      g.fillStyle=v>0?("rgba(255,252,240,"+v+")"):("rgba(15,15,12,"+(-v)+")");
+      g.fillRect(tx,ty,T,T);
+      g.fillStyle="rgba(255,255,255,.20)";g.fillRect(tx+2,ty+2,T-4,2);g.fillRect(tx+2,ty+2,2,T-4);
+      g.fillStyle="rgba(0,0,0,.22)";g.fillRect(tx+2,ty+T-4,T-4,2);g.fillRect(tx+T-4,ty+2,2,T-4);
+    }
     for(var i=0;i<2400;i++){g.fillStyle=["#8c8c86","#a8a8a2","#82827c"][i%3];g.fillRect(Math.random()*w,Math.random()*h,3,3);}
-    g.strokeStyle="rgba(0,0,0,.25)";g.strokeRect(1,1,w-2,h-2);
+    /* hairline cracks wandering across the stone */
+    g.strokeStyle="rgba(40,40,38,.28)";g.lineWidth=1;
+    for(var c=0;c<3;c++){
+      g.beginPath();var cx=Math.random()*w,cy=Math.random()*h;g.moveTo(cx,cy);
+      for(var s=0;s<5;s++){cx+=rand(-26,26);cy+=rand(-26,26);g.lineTo(cx,cy);}
+      g.stroke();
+    }
+    g.strokeStyle="rgba(0,0,0,.38)";g.lineWidth=3;g.strokeRect(1,1,w-2,h-2);
+    g.lineWidth=1;
   },10,10);
   TEX.sign=function(text,bg,fg){return canvasTex(512,128,function(g,w,h){
     g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);
@@ -6670,10 +6775,22 @@ function buildTown(){
     box(.12,.5,.55,mat(0x33383c,.6,.4),-.9,.25,0,bench);box(.12,.5,.55,mat(0x33383c,.6,.4),.9,.25,0,bench);
     addCollider(bx,bz,2,1);
   }
-  window.__lampHeads=[];
+  window.__lampHeads=[];window.__lampGlows=[];
+  var lampGlowTex=null;
   function lamp(x,z){
     cyl(.07,.09,4.4,mat(0x2e3438,.55,.5),x,2.2,z,scene);
-    var head=sph(.21,new THREE.MeshStandardMaterial({color:0xffe2a8,emissive:0xffc46b,emissiveIntensity:1.4,roughness:.6}),x,4.55,z,scene);
+    var head=sph(.21,new THREE.MeshStandardMaterial({color:0xffe2a8,emissive:0xffc46b,emissiveIntensity:.35,roughness:.6}),x,4.55,z,scene);
+    window.__lampHeads.push(head.material);
+    /* a soft halo sprite per lamp — invisible by day, glowing warm from
+       golden hour into the night (driven by updateSkyWeather) */
+    if(!lampGlowTex)lampGlowTex=canvasTex(128,128,function(g){
+      var gr=g.createRadialGradient(64,64,3,64,64,64);
+      gr.addColorStop(0,"rgba(255,205,120,.9)");gr.addColorStop(.4,"rgba(255,175,85,.32)");gr.addColorStop(1,"rgba(255,160,70,0)");
+      g.fillStyle=gr;g.fillRect(0,0,128,128);
+    });
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:lampGlowTex,transparent:true,depthWrite:false,opacity:0,blending:THREE.AdditiveBlending}));
+    glow.scale.set(3.4,3.4,1);glow.position.set(x,4.55,z);scene.add(glow);
+    window.__lampGlows.push(glow.material);
     cyl(.3,.38,.22,mat(0x2e3438,.55,.5),x,4.82,z,scene);
     addCollider(x,z,.4,.4);
   }
@@ -8224,6 +8341,11 @@ function endRaidTimeUp(){
 }
 var lobbyChar=null,gameNameTag=null,gameNameShown="";
 var toastT=null;
+/* light haptic feedback on the moments that matter (getting hit, being
+   knocked, dying, being lifted back up) — phones only, and the player
+   can switch it off in Settings (רטט). iOS Safari has no vibrate API:
+   there this is simply a no-op. */
+function buzz(p){try{if(S&&S.vibrate!==false&&navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function toast(msg,ms){
   var t=$("toast");t.textContent=msg;t.style.opacity=1;
   clearTimeout(toastT);toastT=setTimeout(function(){t.style.opacity=0;},ms||2600);
@@ -8375,6 +8497,7 @@ function returnToTown(){
   toast("חזרתם לעיירה",2400);updateHUD();
 }
 function playerDie(){
+  exitDowned(); /* a real death ends any knock first — everyone sees me fall for good */
   missionState.active=false;clearZombies();refreshMarkers();
   if(raidState.active){raidState.active=false;hideHomeAlert();netRaidEnd();}
   if(riding){engineStop();riding=null;vehicleSpeed=0;}
@@ -8391,10 +8514,11 @@ function playerDie(){
   S.backpack=[];S.bikeTrunk=[];S.carTrunk=[];
   save();refreshViewModel();updateHUD();
   netBroadcastTrunk(); /* your trunk is empty now — for everyone */
-  $("deathScreen").classList.remove("hidden");SFX.kill();
+  $("deathScreen").classList.remove("hidden");SFX.kill();buzz(140);
 }
 function hurtPlayer(dmg){
   if(mode!=="play"||player.hp<=0)return;
+  if(downed.active)return; /* knocked: only the 40s clock or the homeowner's finish can end me */
   if(godSuitOn())return; /* the rarest suit is worn: fully immune, no damage at all */
   player.lastHurt=performance.now();
   var rest=dmg;
@@ -8402,7 +8526,7 @@ function hurtPlayer(dmg){
   player.hp-=rest;
   $("dmgVin").style.opacity=.95;
   setTimeout(function(){$("dmgVin").style.opacity=player.hp<30?.55:0;},160);
-  SFX.hurt();camShake=Math.max(camShake,.4);updateHUD();
+  SFX.hurt();buzz(25);camShake=Math.max(camShake,.4);updateHUD();
   if(player.hp<=0){player.hp=0;playerDie();}
 }
 
@@ -8547,7 +8671,7 @@ function currentMag(w){
   return player.mag[w.id];
 }
 function tryFire(){
-  if(mode!=="play"||player.hp<=0||player.reloading>0||riding)return;
+  if(mode!=="play"||player.hp<=0||player.reloading>0||riding||downed.active||reviveChan.active)return;
   var now=performance.now(),w=weaponById(player.weapon);
   if(now-player.lastShot<w.rate)return;
   var dir=new THREE.Vector3();camera.getWorldDirection(dir);
@@ -8555,7 +8679,12 @@ function tryFire(){
   if(w.type==="melee"){
     player.lastShot=now;vmSwing=1;vmSwingDir*=-1;SFX.swing();
     var hit=rayHitZombie(origin,dir,w.range);
-    if(hit){
+    var rhitM=rayHitRaider(origin,dir,w.range);
+    if(rhitM&&(!hit||rhitM.t<hit.t)){
+      /* home defense: the swing lands on the intruder in MY house */
+      var hpR=origin.clone().add(dir.clone().multiplyScalar(rhitM.t));
+      hitRaider(rhitM,w.dmg*(rhitM.headshot?1.6:1)*rand(.9,1.15),hpR);
+    }else if(hit){
       var hp1=origin.clone().add(dir.clone().multiplyScalar(hit.t));
       var md=w.dmg*(hit.headshot?1.6:1)*rand(.9,1.15);
       if(hit.net)damageNetZombie(hit.z,md,hit.headshot,hp1);
@@ -8589,10 +8718,16 @@ function tryFire(){
     var spread=player.ads?(w.sniper?.0008:.004):(w.id==="shotgun"?.045:.014);
     d.x+=rand(-spread,spread);d.y+=rand(-spread,spread);d.z+=rand(-spread,spread);d.normalize();
     var hit2=rayHitZombie(origin,d,w.range);
-    var end=origin.clone().add(d.clone().multiplyScalar(hit2?hit2.t:Math.min(w.range,90)));
+    var rhit2=rayHitRaider(origin,d,w.range);
+    var raiderCloser=rhit2&&(!hit2||rhit2.t<hit2.t);
+    var end=origin.clone().add(d.clone().multiplyScalar(raiderCloser?rhit2.t:(hit2?hit2.t:Math.min(w.range,90))));
     var muzzle=origin.clone().add(dir.clone().multiplyScalar(.7)).add(new THREE.Vector3(0,-.12,0));
     addTracer(muzzle,end,w.rarity==="legend"?0xffc93c:0xffe9a8);
-    if(hit2){
+    if(raiderCloser){
+      /* home defense: the bullet lands on the intruder in MY house */
+      var fallR=clamp(1-(rhit2.t/w.range)*.45,.45,1);
+      hitRaider(rhit2,w.dmg*fallR*(rhit2.headshot?2:1)*rand(.9,1.12),end);
+    }else if(hit2){
       var fall=clamp(1-(hit2.t/w.range)*.45,.45,1);
       var gd=w.dmg*fall*(hit2.headshot?2:1)*rand(.9,1.12);
       if(hit2.net)damageNetZombie(hit2.z,gd,hit2.headshot,end);
@@ -8618,7 +8753,7 @@ function finishReload(){
   player.mag[w.id]+=take;S.ammo[w.id]-=take;save();updateAmmoHud();
 }
 function useBandage(){
-  if(mode!=="play"||player.hp<=0)return;
+  if(mode!=="play"||player.hp<=0||downed.active)return;
   if(player.hp>=player.maxHp){toast("החיים מלאים");return;}
   if(S.bandages<=0){toast("אין תחבושות. קנה בדוכן החרבות והקשתות.");SFX.denied();return;}
   S.bandages--;player.healing=2;SFX.heal();save();updateHUD();
@@ -9516,6 +9651,8 @@ function openHelp(){
     +"<li><b>בית לכל שחקן:</b> השרת משייך לכל שחקן מחובר <b>בית אחר</b> בעיירה — הבית שלך מסומן בקרן זהב ובשלט «הבית שלי», ושם נמצא הארון שלך. בתים של שחקנים אחרים נעולים בפניך, בדיוק כמו בתי שכנים.</li>"
     +"<li><b>עולם משותף אמיתי:</b> האופנועים בעיירה משותפים — כולם רואים את אותו אופנוע באותו מקום. <b>תא המטען</b> של אופנוע שייך לבעליו, וכל שחקן יכול לפתוח אותו ולקחת ממנו. מהתיק, מהארון או מתאי המטען אפשר <b>לזרוק פריט על הרצפה</b> בלחיצה עליו — והוא נשאר שם עד שחבר יתקרב וירים אותו מהכפתור שמופיע לידו.</li>"
     +"<li><b>פריצה לשחקנים אחרים:</b> פרצת לבית של שחקן מחובר? הארון שלו הוא הארון האמיתי שלו — עם ערכת פריצת ארון תראה את הלוט האמיתי שלו ותוכל לגנוב ממנו, והוא יקבל התראת פריצה באותו רגע.</li>"
+    +"<li><b>הגנה על הבית — נוק:</b> פורצים לך הביתה? רוץ הביתה ותילחם בפורץ בתוך הבית שלך. פגיעות שלך בו לא הורגות אותו מיד — הוא נופל ל<b>נוק</b>: שוכב על הרצפה, לא יכול לזוז או לירות, ויש לו <b>40 שניות</b> עד שהוא מת סופית. בזמן הנוק התקרב אליו ולחץ על הכפתור שמופיע: תוכל <b>לקחת בחזרה מהתיק שלו את הציוד שגנב ממך</b>, ואז <b>לסיים אותו</b> — או פשוט לחכות שה־40 שניות ייגמרו. ההגנה הזו עובדת רק לבעל הבית, ורק נגד הפורץ שבתוך הבית שלו.</li>"
+    +"<li><b>הרמה מנוק:</b> שחקן שבנוק לא חייב למות — כל שחקן שעומד לידו רואה כפתור <b>«הרם מנוק»</b>: חבר שלו בשרת יכול להרים אותו, וגם בעל הבית שהפיל אותו יכול להרים אותו (למשל אחרי שלקח את הציוד בחזרה מהפאנל). לוחצים פעם אחת, וההרמה מתבצעת בהדרגה עם פס התקדמות לבן קטן — כ־<b>15 שניות</b> עד שהוא קם על הרגליים עם 40 חיים. מתרחקים מדי באמצע — ההרמה נפסקת.</li>"
     +"<li><b>זומבים:</b> לכל זומבי יש מד חיים מעל הראש. זומבי שמת — נשאר מת, הוא לא קם בחזרה. בתחילת המשחק הם חלשים וקלים, ובשלבים המתקדמים הם מתחזקים בהדרגה.</li>"
     +"<li><b>צלפים וכוונות:</b> בדוכן האקדחים והרובים יש משפחת צלפים — צלף ציד, רובה צלפים, צלף כבד .50 וצלף הזהב. לוחצים <b>כוונת</b> והנשק עצמו עולה למרכז המסך — <b>מסתכלים מתוך הכוונת שבנויה על הנשק</b>, בלי שום עיגול שמסתיר את המטרה: באקדח וברובה רגיל זה זום ×1.5 דרך הכוונת של הנשק, ובצלף נכנסים <b>לתוך הטלסקופ עם זום אמיתי ×3</b> שרואים דרכו את השטח, ורק רטיקל דק עם מרכז פנוי מסמן את האמצע.</li>"
     +"<li><b>שלושה דוכנים בכיכר HAZAN WORLD:</b> דוכן <b>חרבות, גרזנים וקשתות</b>, דוכן <b>אקדחים ורובים</b>, ודוכן <b>וסטים וציוד</b> (וסטים אפור/ירוק/כחול/לג׳נדרי, ערכות פריצה ותחבושות). ככל שעולים רמות ועושים משימות — נפתחים דברים חזקים יותר.</li>"
@@ -9542,16 +9679,18 @@ function openSettings(){
      #settingsOverlay) — never the shared full-screen panel */
   $("settingsOverlay").classList.remove("hidden");
   $("settingsBody").innerHTML=
-    '<div class="setRow"><div class="grow">רגישות מבט</div><input type="range" id="setSens" min="40" max="200" value="'+Math.round(S.sens*100)+'"></div>'
+    '<div class="setRow"><div class="grow">רגישות מבט</div><input type="range" id="setSens" min="40" max="200" value="'+Math.round(S.sens*100)+'"><span class="setVal" id="setSensVal">'+Math.round(S.sens*100)+'%</span></div>'
     +'<div class="setRow"><div class="grow">איכות גרפיקה</div><select id="setQuality">'
     +'<option value="high"'+(S.quality==="high"?" selected":"")+'>גבוהה</option>'
     +'<option value="mid"'+(S.quality==="mid"?" selected":"")+'>בינונית</option>'
     +'<option value="low"'+(S.quality==="low"?" selected":"")+'>נמוכה (מהירה)</option></select></div>'
     +'<div class="setRow"><div class="grow">סאונד</div><button class="smallBtn" id="setSound">'+(S.sound?"פועל":"כבוי")+"</button></div>"
+    +'<div class="setRow"><div class="grow">רטט</div><button class="smallBtn" id="setVibrate">'+(S.vibrate!==false?"פועל":"כבוי")+"</button></div>"
     +'<div class="setRow"><div class="grow">קוד מנהל</div><input type="text" id="adminCode" placeholder="קוד" autocomplete="off"><button class="smallBtn" id="adminGo">הפעל</button></div>'
     +'<div class="setRow"><div class="grow">איפוס התקדמות</div><button class="smallBtn danger" id="resetBtn">אפס הכל</button></div>'
     +'<p class="sub" style="margin-top:14px">ההתקדמות נשמרת במכשיר הזה.</p>';
-  $("setSens").oninput=function(){S.sens=this.value/100;save();};
+  $("setSens").oninput=function(){S.sens=this.value/100;save();var v=$("setSensVal");if(v)v.textContent=this.value+"%";};
+  $("setVibrate").onclick=function(){S.vibrate=S.vibrate===false?true:false;save();this.textContent=S.vibrate?"פועל":"כבוי";if(S.vibrate)buzz(35);};
   $("setQuality").onchange=function(){S.quality=this.value;perfLevel=0;S.autoPerf=0;save();applyQuality();toast("האיכות עודכנה");};
   $("setSound").onclick=function(){S.sound=!S.sound;if(!S.sound)engineStop();save();this.textContent=S.sound?"פועל":"כבוי";if(S.sound)SFX.click();};
   $("adminGo").onclick=function(){
@@ -9686,6 +9825,15 @@ function applyQuality(){
   renderer.setPixelRatio(pr);
   var vs=gameViewSize();renderer.setSize(vs.w,vs.h);
   if(sunLight)sunLight.castShadow=S.quality!=="low"&&perfLevel<2&&!window.__softwareGL;
+  /* softer, cleaner shadows where the phone can afford them: high
+     quality gets a 2048 shadow map, everything else stays at 1024 */
+  if(sunLight){
+    var sms=(S.quality==="high"&&perfLevel===0&&!window.__softwareGL)?2048:1024;
+    if(sunLight.shadow.mapSize.x!==sms){
+      sunLight.shadow.mapSize.set(sms,sms);
+      if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
+    }
+  }
 }
 var fpsAcc=0,fpsFrames=0,lastFrameT=0;
 function fpsWatchdog(){
@@ -9715,7 +9863,7 @@ function init(){
   scene.add(camera);
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
   renderer.setSize(vs0.w,vs0.h);
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
   if(THREE.SRGBColorSpace!==undefined)renderer.outputColorSpace=THREE.SRGBColorSpace;
   $("game").appendChild(renderer.domElement);
@@ -9749,6 +9897,15 @@ function init(){
   }),transparent:true,depthWrite:false,fog:false}));
   sunSprite.scale.set(120,120,1);sunSprite.position.set(190,215,-300);scene.add(sunSprite);
   window.__skyDome=sky;window.__sunSprite=sunSprite;
+  /* a big soft halo around the sun — at golden hour it blooms into the
+     warm haze that sells the sunset (one additive sprite, no post chain) */
+  var sunHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(256,256,function(g){
+    var gr=g.createRadialGradient(128,128,8,128,128,128);
+    gr.addColorStop(0,"rgba(255,190,110,.85)");gr.addColorStop(.35,"rgba(255,160,80,.38)");gr.addColorStop(1,"rgba(255,140,60,0)");
+    g.fillStyle=gr;g.fillRect(0,0,256,256);
+  }),transparent:true,depthWrite:false,fog:false,opacity:0,blending:THREE.AdditiveBlending,color:0xffb877}));
+  sunHalo.scale.set(430,430,1);scene.add(sunHalo);
+  window.__sunHalo=sunHalo;
   /* moon + stars for the night half of the cycle */
   var moonSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(128,128,function(g){
     var gr=g.createRadialGradient(64,64,8,64,64,62);
@@ -9808,7 +9965,7 @@ function init(){
   sunLight.shadow.mapSize.set(1024,1024);
   sunLight.shadow.camera.left=-46;sunLight.shadow.camera.right=46;
   sunLight.shadow.camera.top=46;sunLight.shadow.camera.bottom=-46;
-  sunLight.shadow.camera.far=380;sunLight.shadow.bias=-.0006;
+  sunLight.shadow.camera.far=380;sunLight.shadow.bias=-.0006;sunLight.shadow.normalBias=.035;
   scene.add(sunLight);scene.add(sunLight.target);
   makeTextures();
   buildTown();buildZones();buildNature();
@@ -10107,7 +10264,9 @@ function setupInput(){
     var sal=parseFloat(cs.getPropertyValue("--sal"))||0,sab=parseFloat(cs.getPropertyValue("--sab"))||0;
     var bp=parseFloat(cs.getPropertyValue("--bottom-padding"))||0;
     var short=window.matchMedia&&matchMedia("(max-height:640px)").matches;
-    var hx=sal+(short?12:14)+rad,hy=s.h-(sab+bp+(short?10:14))-rad;
+    /* home sits IN from the corner — in and up from the bottom-left edge,
+       clear of the left toolbar and never clipped by the screen edge */
+    var hx=sal+(short?32:38)+rad,hy=s.h-(sab+bp+(short?40:48))-rad;
     joyBase.classList.add("returning");
     joyBase.style.left=hx+"px";joyBase.style.top=hy+"px";
     clearTimeout(joyHomeTimer);
@@ -10209,6 +10368,9 @@ function setupInput(){
   $("lockerBtn").onclick=function(){SFX.click();openLocker();};
   $("helpBtn").onclick=function(){SFX.click();openHelp();};
   $("lobbySettings").onclick=function(){SFX.click();openSettings();};
+  /* tapping the dim backdrop around the settings card closes it too —
+     no need to hunt for the ✕ */
+  $("settingsOverlay").addEventListener("click",function(e){if(e.target===this)closeSettings();});
   $("panelClose").onclick=function(){SFX.click();closePanel();};
   $("hudInv").onclick=function(){SFX.click();openInventory();};
   $("hudMissions").onclick=function(){SFX.click();openMissions();};
@@ -10226,7 +10388,7 @@ function setupInput(){
   $("sideList").addEventListener("click",function(){setMenu(false);});
   /* no permanent drop / pickup buttons: dropping and moving items is
      done from the item menus inside the backpack / wardrobe / trunks,
-     and picking a ground drop up uses the interact prompt (E / tap) */
+     and picking a ground drop up uses the interact button — E key / tap */
   $("minimap").addEventListener("click",function(){SFX.click();openBigMap();});
   $("bigMapClose").onclick=function(){SFX.click();closeBigMap();};
   $("bigMap").addEventListener("click",function(e){if(e.target===this)closeBigMap();});
@@ -10250,7 +10412,7 @@ function setupInput(){
   });
 }
 function jump(){
-  if(mode!=="play"||!player.grounded)return;
+  if(mode!=="play"||!player.grounded||downed.active)return;
   player.velY=5.6;player.grounded=false;
 }
 function enterPlay(){
@@ -10303,92 +10465,112 @@ function drawMinimap(){
   g.save();
   g.beginPath();g.arc(cx,cy,cx-2,0,7);g.clip();
   g.fillStyle="#3d5230";g.fillRect(0,0,W,H);
-  var range=95,scale=(cx-4)/range;
+  var range=92,scale=(cx-6)/range;
   function px(x){return cx+(x-player.pos.x)*scale;}
   function pz(z){return cy+(z-player.pos.z)*scale;}
+  /* one label style for every place on the map: bold white text with a
+     dark halo, centred under its marker, kept inside the circle */
+  function mlabel(txt,x,y,size,color){
+    if(!txt)return;
+    g.font="900 "+size+"px system-ui";g.textAlign="center";
+    var tw=g.measureText(txt).width;
+    x=clamp(x,tw/2+8,W-tw/2-8);y=clamp(y,15,H-7);
+    g.lineWidth=4;g.strokeStyle="rgba(8,14,8,.88)";
+    g.strokeText(txt,x,y);g.fillStyle=color||"#fff";g.fillText(txt,x,y);
+  }
   /* roads */
-  g.strokeStyle="#8a7350";g.lineWidth=7*scale*2;
+  g.strokeStyle="#8a7350";g.lineWidth=9;
   g.beginPath();g.moveTo(px(0),0);g.lineTo(px(0),H);g.stroke();
   g.beginPath();g.moveTo(0,pz(0));g.lineTo(W,pz(0));g.stroke();
-  /* plaza */
-  g.fillStyle="#b8b4a4";g.beginPath();g.arc(px(plazaPos.x),pz(plazaPos.z),15*scale,0,7);g.fill();
-  /* houses — MY house is impossible to miss: pulsing gold ring + house glyph */
+  /* plaza — its name sits INSIDE the disc, so it never collides with
+     the three stall badges crowded around it */
+  g.fillStyle="#b8b4a4";g.beginPath();g.arc(px(plazaPos.x),pz(plazaPos.z),13*scale,0,7);g.fill();
+  g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=2;g.stroke();
+  g.font="900 15px system-ui";g.textAlign="center";g.fillStyle="#3c4034";
+  g.fillText("הכיכר",px(plazaPos.x),pz(plazaPos.z)+5.5);
+  /* houses — a tidy rect each; MY house is gold with a house glyph and a
+     pulsing ring, every other house carries its owner's name (or the
+     name on its gate sign) so the whole town reads at a glance */
   HOUSES.forEach(function(h,hi){
+    var hx=px(h.x),hy=pz(h.z);
     g.fillStyle=hi===myHouseIdx?"#ffd75e":"#e8e2d2";
-    g.fillRect(px(h.x)-6,pz(h.z)-5,12,10);
-    g.strokeStyle="rgba(0,0,0,.5)";g.lineWidth=1.5;g.strokeRect(px(h.x)-6,pz(h.z)-5,12,10);
+    g.fillRect(hx-9.5,hy-8,19,16);
+    g.strokeStyle="rgba(0,0,0,.5)";g.lineWidth=1.6;g.strokeRect(hx-9.5,hy-8,19,16);
     if(hi===myHouseIdx){
-      var pulse=11+Math.sin(performance.now()/240)*3;
+      var pulse=18+Math.sin(performance.now()/240)*3;
       g.strokeStyle="#f5b921";g.lineWidth=3;
-      g.beginPath();g.arc(px(h.x),pz(h.z),pulse,0,7);g.stroke();
-      g.strokeStyle="rgba(255,215,94,.55)";g.lineWidth=1.6;
-      g.beginPath();g.arc(px(h.x),pz(h.z),pulse+5,0,7);g.stroke();
-      var hx2=px(h.x),hy2=pz(h.z);
+      g.beginPath();g.arc(hx,hy,pulse,0,7);g.stroke();
       g.fillStyle="#241600";
       g.beginPath();
-      g.moveTo(hx2,hy2-5.5);g.lineTo(hx2+5,hy2-.8);g.lineTo(hx2+3.4,hy2-.8);g.lineTo(hx2+3.4,hy2+4);
-      g.lineTo(hx2-3.4,hy2+4);g.lineTo(hx2-3.4,hy2-.8);g.lineTo(hx2-5,hy2-.8);g.closePath();g.fill();
+      g.moveTo(hx,hy-6);g.lineTo(hx+5.5,hy-1);g.lineTo(hx+3.8,hy-1);g.lineTo(hx+3.8,hy+4.6);
+      g.lineTo(hx-3.8,hy+4.6);g.lineTo(hx-3.8,hy-1);g.lineTo(hx-5.5,hy-1);g.closePath();g.fill();
+      mlabel("הבית שלי",hx,hy+24,18,"#ffd75e");
+    }else{
+      var owner=houseOwnerPlayer(hi);
+      mlabel(owner?owner.name:HOUSE_NAMES[hi].replace("הבית של ",""),hx,hy+21,14,"rgba(240,236,220,.92)");
     }
   });
-  /* the three stalls */
-  [[sellerPos,"₪"],[meleeStallPos,"⚔"],[gunsStallPos,"✦"]].forEach(function(st){
-    g.fillStyle="#58b368";g.beginPath();g.arc(px(st[0].x),pz(st[0].z),6,0,7);g.fill();
-    g.fillStyle="#fff";g.font="900 10px system-ui";g.textAlign="center";g.fillText(st[1],px(st[0].x),pz(st[0].z)+3.5);
+  /* the three stalls — green badge + what it sells, written out */
+  [[sellerPos,"₪","וסטים"],[meleeStallPos,"⚔","חרבות"],[gunsStallPos,"✦","אקדחים"]].forEach(function(st){
+    var sx=px(st[0].x),sy=pz(st[0].z);
+    g.fillStyle="#58b368";g.beginPath();g.arc(sx,sy,10.5,0,7);g.fill();
+    g.strokeStyle="#0d2a14";g.lineWidth=2;g.stroke();
+    g.fillStyle="#fff";g.font="900 13px system-ui";g.textAlign="center";g.fillText(st[1],sx,sy+4.5);
+    mlabel(st[2],sx,sy+24,14,"#b6f0c2");
   });
-  /* zones — EVERY mission area is marked like my house is: a ring, a pin
-     and a clear glyph, never a faint dot. Gold + pulsing = the next mission,
-     orange = missions waiting in that area, green check = area completed. */
+  /* mission areas — one clean badge each (ring + disc + ! / ✓) with the
+     area's NAME written under it. Gold and pulsing = the next mission,
+     orange = missions waiting there, green = area completed. */
   var m=nextMission();
   ZONES.forEach(function(zn,i){
     var isNext=m&&m.zone===i&&!missionState.active;
     var isActive=missionState.active&&missionState.mission&&missionState.mission.zone===i;
     var done=zoneDoneCount(i)>=12;
-    var x=clamp(px(zn.x),16,W-16),y=clamp(pz(zn.z),18,H-16);
+    var rawX=px(zn.x),rawY=pz(zn.z);
+    var x=clamp(rawX,34,W-34),y=clamp(rawY,34,H-40);
     var col=done?"#58b368":(isNext||isActive?"#f5b921":"#ff9f1a");
     if(isNext||isActive){
-      var pulse=11+Math.sin(performance.now()/220)*2.5;
-      g.strokeStyle="#f5b921";g.lineWidth=2.6;
+      var pulse=20+Math.sin(performance.now()/220)*3;
+      g.strokeStyle="#f5b921";g.lineWidth=2.8;
       g.beginPath();g.arc(x,y,pulse,0,7);g.stroke();
-      g.strokeStyle="rgba(255,215,94,.55)";g.lineWidth=1.5;
-      g.beginPath();g.arc(x,y,pulse+4.5,0,7);g.stroke();
-    }else{
-      g.strokeStyle=col;g.lineWidth=1.8;
-      g.beginPath();g.arc(x,y,11.5,0,7);g.stroke();
     }
-    /* pin above the circle, exactly like the house pin on the big map */
-    g.fillStyle=col;
-    g.beginPath();g.moveTo(x,y-10);g.lineTo(x+5,y-19);g.lineTo(x-5,y-19);g.closePath();g.fill();
-    g.strokeStyle="#241600";g.lineWidth=1.2;g.stroke();
-    g.fillStyle=col;g.beginPath();g.arc(x,y,8.6,0,7);g.fill();
-    g.strokeStyle="#241600";g.lineWidth=1.6;g.stroke();
-    g.fillStyle=done?"#fff":"#241600";g.font="900 12px system-ui";g.textAlign="center";
-    g.fillText(done?"✓":"!",x,y+4.2);
+    g.strokeStyle=col;g.lineWidth=2.4;
+    g.beginPath();g.arc(x,y,14.5,0,7);g.stroke();
+    g.fillStyle=col;g.beginPath();g.arc(x,y,10.5,0,7);g.fill();
+    g.strokeStyle="#241600";g.lineWidth=1.8;g.stroke();
+    g.fillStyle=done?"#fff":"#241600";g.font="900 15px system-ui";g.textAlign="center";
+    g.fillText(done?"✓":"!",x,y+5.2);
+    /* the name goes under the badge — but a far area pinned to the rim
+       pulls its name in toward the centre, where the circle is wide,
+       so the whole name stays readable instead of being clipped */
+    if(rawX===x&&rawY===y)mlabel(zn.name,x,y+30,16.5,done?"#b6f0c2":(isNext||isActive?"#ffd75e":"#fff"));
+    else mlabel(zn.name,cx+(x-cx)*.66,cy+(y-cy)*.66+11,16.5,done?"#b6f0c2":(isNext||isActive?"#ffd75e":"#fff"));
   });
   /* motorcycles + the BMW cars */
   vehicles.forEach(function(v){
     g.fillStyle=v.kind==="car"?"#9fd8ff":"#ffd75e";
-    g.beginPath();g.arc(px(v.mesh.position.x),pz(v.mesh.position.z),v.kind==="car"?6:4.5,0,7);g.fill();
-    g.strokeStyle="#241600";g.lineWidth=1.4;g.stroke();
+    g.beginPath();g.arc(px(v.mesh.position.x),pz(v.mesh.position.z),v.kind==="car"?7:5.5,0,7);g.fill();
+    g.strokeStyle="#241600";g.lineWidth=1.5;g.stroke();
   });
   /* zombies */
   g.fillStyle="#ff4747";
   zombies.forEach(function(z){
     if(z.dead)return;
-    g.beginPath();g.arc(px(z.mesh.position.x),pz(z.mesh.position.z),z.kind==="boss"?6:(z.kind==="giant"?5.5:4),0,7);g.fill();
+    g.beginPath();g.arc(px(z.mesh.position.x),pz(z.mesh.position.z),z.kind==="boss"?7:(z.kind==="giant"?6.5:4.8),0,7);g.fill();
   });
   netMinimapDots(g,px,pz);
   /* player arrow */
   g.translate(cx,cy);g.rotate(-player.yaw);
-  g.fillStyle="#ffffff";g.strokeStyle="#241600";g.lineWidth=1.5;
-  g.beginPath();g.moveTo(0,-11);g.lineTo(7,8);g.lineTo(0,4);g.lineTo(-7,8);g.closePath();g.fill();g.stroke();
+  g.fillStyle="#ffffff";g.strokeStyle="#241600";g.lineWidth=1.6;
+  g.beginPath();g.moveTo(0,-13);g.lineTo(8,9.5);g.lineTo(0,4.5);g.lineTo(-8,9.5);g.closePath();g.fill();g.stroke();
   g.restore();
   g.strokeStyle="rgba(255,255,255,.5)";g.lineWidth=3;
   g.beginPath();g.arc(cx,cy,cx-2,0,7);g.stroke();
-  g.fillStyle="#fff";g.font="900 13px system-ui";g.textAlign="center";g.fillText("N",cx,17);
+  g.fillStyle="#fff";g.font="900 16px system-ui";g.textAlign="center";g.fillText("N",cx,21);
   /* tap-to-open hint */
-  g.fillStyle="rgba(8,13,8,.78)";g.beginPath();g.arc(cx+64,cy+64,17,0,7);g.fill();
+  g.fillStyle="rgba(8,13,8,.78)";g.beginPath();g.arc(cx+cx*.6,cy+cy*.6,19,0,7);g.fill();
   g.strokeStyle="rgba(255,215,94,.9)";g.lineWidth=2;g.stroke();
-  g.fillStyle="#ffd75e";g.font="900 19px system-ui";g.fillText("⤢",cx+64,cy+71);
+  g.fillStyle="#ffd75e";g.font="900 21px system-ui";g.fillText("⤢",cx+cx*.6,cy+cy*.6+7.5);
 }
 
 /* ================= BIG MAP (tap the minimap) ================= */
@@ -10595,11 +10777,16 @@ var wxKind="clear",wxTimer=55;
 var wxCur={cloud:.12,sun:1,fogN:105,fogF:340,rain:0};
 var SKY_PAL={
   day:{top:new THREE.Color(0x4d8cd9),mid:new THREE.Color(0xaed1f0),low:new THREE.Color(0xfae6c2),fog:new THREE.Color(0xc4d6e0),sun:new THREE.Color(0xffe8c0),sunI:2.1,hemiI:1.02},
-  dusk:{top:new THREE.Color(0x39406e),mid:new THREE.Color(0xe8793a),low:new THREE.Color(0xffc98a),fog:new THREE.Color(0x8a6a58),sun:new THREE.Color(0xff9a4d),sunI:1.2,hemiI:.58},
-  night:{top:new THREE.Color(0x040814),mid:new THREE.Color(0x0c1730),low:new THREE.Color(0x152238),fog:new THREE.Color(0x0a1220),sun:new THREE.Color(0x8fb4ff),sunI:.42,hemiI:.36}
+  dusk:{top:new THREE.Color(0x39406e),mid:new THREE.Color(0xef7434),low:new THREE.Color(0xffcf96),fog:new THREE.Color(0x9a7a5e),sun:new THREE.Color(0xff9a4d),sunI:1.5,hemiI:.58},
+  night:{top:new THREE.Color(0x040814),mid:new THREE.Color(0x0c1730),low:new THREE.Color(0x152238),fog:new THREE.Color(0x0a1220),sun:new THREE.Color(0x8fb4ff),sunI:.42,hemiI:.36},
+  /* golden hour: the warm cinematic layer over the dusk blend — deep
+     amber horizon, peach haze, gold sunlight */
+  gold:{mid:new THREE.Color(0xff8a3c),low:new THREE.Color(0xffc37a),fog:new THREE.Color(0xdda26e),sun:new THREE.Color(0xffb347)}
 };
 var _skyC={top:new THREE.Color(),mid:new THREE.Color(),low:new THREE.Color(),fog:new THREE.Color(),sun:new THREE.Color()};
 var _grey=new THREE.Color(0x59636e),_moonDir=new THREE.Vector3(),_sunDirV=new THREE.Vector3(0,1,0);
+var _hemiDay=new THREE.Color(0xcfe4ff),_hemiGold=new THREE.Color(0xffd9ae),_hemiGndDay=new THREE.Color(0x5d6e46),_hemiGndGold=new THREE.Color(0x7a5a3a);
+var _sunTintDay=new THREE.Color(0xffffff),_sunTintGold=new THREE.Color(0xffc080);
 var wxChipTxt="";
 function sstep(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
 function pickWeather(){
@@ -10624,6 +10811,9 @@ function updateSkyWeather(dt){
   _moonDir.copy(_sunDirV).multiplyScalar(-1);
   var dayF=sstep(-.1,.3,elev);
   var duskF=Math.pow(Math.max(0,1-Math.abs(elev)/.42),2)*(elev>-.2?1:0);
+  /* golden hour peaks with the sun ~6° over the horizon: long shadows,
+     everything bathed in amber. Clouds thin it out, never kill it. */
+  var goldF=Math.pow(clamp(1-Math.abs(elev-.10)/.30,0,1),1.6)*(elev>-.12?1:0)*(1-wxCur.cloud*.55);
   var nightF=1-dayF;
   var P=SKY_PAL;
   _skyC.top.copy(P.night.top).lerp(P.day.top,dayF).lerp(P.dusk.top,duskF*.85);
@@ -10631,6 +10821,10 @@ function updateSkyWeather(dt){
   _skyC.low.copy(P.night.low).lerp(P.day.low,dayF).lerp(P.dusk.low,duskF*.8);
   _skyC.fog.copy(P.night.fog).lerp(P.day.fog,dayF).lerp(P.dusk.fog,duskF*.7);
   _skyC.sun.copy(P.night.sun).lerp(P.day.sun,dayF).lerp(P.dusk.sun,duskF*.8);
+  _skyC.mid.lerp(P.gold.mid,goldF*.38);
+  _skyC.low.lerp(P.gold.low,goldF*.42);
+  _skyC.fog.lerp(P.gold.fog,goldF*.45);
+  _skyC.sun.lerp(P.gold.sun,goldF*.5);
   /* heavy cloud greys the whole sky out */
   var greyAmt=wxCur.cloud*.45;
   _skyC.top.lerp(_grey,greyAmt);_skyC.mid.lerp(_grey,greyAmt);_skyC.low.lerp(_grey,greyAmt*.7);_skyC.fog.lerp(_grey,greyAmt*.6);
@@ -10639,6 +10833,8 @@ function updateSkyWeather(dt){
   scene.fog.color.copy(_skyC.fog);
   scene.fog.near=wxCur.fogN*(nightF>.6?.8:1);
   scene.fog.far=wxCur.fogF*(nightF>.6?.82:1);
+  /* golden haze: the air itself gets thicker and warmer near sunset */
+  if(goldF>.02){scene.fog.far*=1-goldF*.16;scene.fog.near*=1-goldF*.25;}
   if(scene.background&&scene.background.isColor)scene.background.copy(_skyC.fog);
   /* the one directional light is the sun by day and the moon by night */
   var sunI=lerp(P.night.sunI,lerp(P.day.sunI,P.dusk.sunI,duskF),dayF)*wxCur.sun;
@@ -10648,11 +10844,32 @@ function updateSkyWeather(dt){
   sunLight.position.set(player.pos.x+ldir.x*170,Math.max(22,ldir.y*170),player.pos.z+ldir.z*170);
   sunLight.target.position.set(player.pos.x,0,player.pos.z);
   if(window.__hemi)window.__hemi.intensity=lerp(P.night.hemiI,lerp(P.day.hemiI,P.dusk.hemiI,duskF),dayF)*(1-wxCur.cloud*.3);
+  /* the ambient bounce warms up too — peach sky, warm earth */
+  if(window.__hemi){
+    window.__hemi.color.copy(_hemiDay).lerp(_hemiGold,goldF);
+    window.__hemi.groundColor.copy(_hemiGndDay).lerp(_hemiGndGold,goldF);
+  }
+  /* and the whole frame grades a touch hotter at golden hour */
+  if(renderer)renderer.toneMappingExposure=lerp(1.16,1.3,goldF);
   /* sun / moon / stars ride with the camera, like the dome */
   var cp=camera.position;
   if(window.__sunSprite){
     window.__sunSprite.position.set(cp.x+_sunDirV.x*430,cp.y+_sunDirV.y*430,cp.z+_sunDirV.z*430);
     window.__sunSprite.material.opacity=clamp(elev*4,0,1)*(1-wxCur.cloud*.88);
+    /* low sun swells and deepens to gold */
+    var ss=120+goldF*85;window.__sunSprite.scale.set(ss,ss,1);
+    window.__sunSprite.material.color.copy(_sunTintDay).lerp(_sunTintGold,goldF);
+  }
+  if(window.__sunHalo){
+    window.__sunHalo.position.set(cp.x+_sunDirV.x*425,cp.y+_sunDirV.y*425,cp.z+_sunDirV.z*425);
+    window.__sunHalo.material.opacity=goldF*.55*(1-wxCur.cloud*.5);
+  }
+  /* street lamps wake up as the light drops — from golden hour on they
+     glow warm, exactly like the reference evening */
+  if(window.__lampHeads){
+    var lampF=sstep(.30,.04,elev)*(1-wxCur.cloud*.3);
+    for(var li=0;li<window.__lampHeads.length;li++)window.__lampHeads[li].emissiveIntensity=.35+1.6*lampF;
+    if(window.__lampGlows)for(var lj=0;lj<window.__lampGlows.length;lj++)window.__lampGlows[lj].opacity=.6*lampF;
   }
   if(window.__moonSprite){
     window.__moonSprite.position.set(cp.x+_moonDir.x*430,cp.y+_moonDir.y*430,cp.z+_moonDir.z*430);
@@ -10702,6 +10919,19 @@ function animate(){
   elapsed+=dt;
   dynamicProps.forEach(function(f){f(elapsed);});
   updateSkyWeather(dt);
+  /* ---- knock clock: runs even while a panel is open (the panel early-
+     return below must not let a downed intruder stall his 40 seconds),
+     and leaving play mode ends the knock instead of stranding it ---- */
+  if(downed.active){
+    if(mode!=="play")exitDowned();
+    else{
+      var dnow=performance.now();
+      var dsec=Math.max(0,Math.ceil((downed.endsAt-dnow)/1000));
+      if(dsec!==downed.lastShown){downed.lastShown=dsec;$("downedSecs").textContent=dsec;}
+      if(dnow>=downed.endsAt){closePanel();hideModal();exitDowned();playerDie();}
+    }
+  }
+  reviveTick(); /* a revive in progress also keeps running with a panel open */
   /* doors & gates swing; collider off when open */
   doors.forEach(function(d){
     d.angle=lerp(d.angle,d.target,Math.min(1,dt*7));
@@ -10749,6 +10979,7 @@ function animate(){
   var speed=speedBase*(sprint?1.45:1)*(player.ads?.55:1);
   var fwd=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y;
   var strafe=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x;
+  if(downed.active){fwd=0;strafe=0;} /* knocked: lying on the floor, going nowhere */
   var len=Math.hypot(fwd,strafe);
   if(len>1){fwd/=len;strafe/=len;len=1;}
   var sin=Math.sin(player.yaw),cos=Math.cos(player.yaw);
@@ -10771,7 +11002,7 @@ function animate(){
   }else{
     moveCollide(player.pos,(-sin*fwd+cos*strafe)*speed*dt,(-cos*fwd-sin*strafe)*speed*dt,.45);
   }
-  var eyeH=riding?(riding.eyeH||1.9):(player.crouch?1.12:1.68);
+  var eyeH=riding?(riding.eyeH||1.9):(downed.active?.48:(player.crouch?1.12:1.68)); /* knocked: eyes at floor level */
   if(!player.grounded||player.velY>0){
     player.velY-=15.5*dt;
     player.pos.y+=player.velY*dt;
@@ -10791,6 +11022,7 @@ function animate(){
   camera.rotation.order="YXZ";
   camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
   camera.rotation.z=moving?Math.sin(bobT)*.004:0;
+  if(downed.active){camera.rotation.z=.55;camera.rotation.x-=.18;} /* lying on my side, vision tilted */
   if(camShake>0){camShake=Math.max(0,camShake-dt*1.8);
     camera.rotation.x+=rand(-1,1)*camShake*.03;camera.rotation.z+=rand(-1,1)*camShake*.03;}
   var cwNow=weaponById(player.weapon);
@@ -10813,7 +11045,7 @@ function animate(){
   var az=$("adsZoom");
   az.classList.toggle("hidden",!adsNow);
   if(adsNow)az.textContent=scopedNow?"×3":(lensNow?"×2":"×1.5");
-  if(viewModel)viewModel.visible=!riding&&!lensNow;
+  if(viewModel)viewModel.visible=!riding&&!lensNow&&!downed.active;
   /* the sky dome and the sun FOLLOW the camera, so the dome is always
      520m around the viewer and can never be clipped into a black disc */
   if(window.__skyDome)window.__skyDome.position.copy(camera.position);
@@ -10985,6 +11217,8 @@ function animate(){
     ar.mesh.quaternion.setFromUnitVectors(_arrowUp,_arrowDir);
     _arrowFrom.copy(ar.mesh.position).addScaledVector(_arrowDir,-.7);
     var hit=rayHitZombie(_arrowFrom,_arrowDir,1.5);
+    var rhitA=rayHitRaider(_arrowFrom,_arrowDir,1.5);
+    if(rhitA&&(!hit||rhitA.t<hit.t)){hitRaider(rhitA,ar.dmg*(rhitA.headshot?2:1),ar.mesh.position.clone());scene.remove(ar.mesh);disposeObject(ar.mesh);arrows.splice(ai,1);continue;}
     if(hit){if(hit.net)damageNetZombie(hit.z,ar.dmg*(hit.headshot?2:1),hit.headshot,ar.mesh.position.clone());else damageZombie(hit.z,ar.dmg*(hit.headshot?2:1),hit.headshot,ar.mesh.position.clone());scene.remove(ar.mesh);disposeObject(ar.mesh);arrows.splice(ai,1);continue;}
     if(ar.t<=0||ar.mesh.position.y<0){scene.remove(ar.mesh);disposeObject(ar.mesh);arrows.splice(ai,1);}
   }
@@ -11007,6 +11241,7 @@ function animate(){
     var d=Math.hypot(player.pos.x-it.x,player.pos.z-it.z);
     if(d<it.r&&d<bestD){bestD=d;best=it;}
   });
+  if(downed.active)best=null; /* knocked: no interacting with anything */
   if(riding)best={label:function(){return riding.exitLabel||"רד מהאופנוע";},fn:function(){exitVehicle();}};
   currentInteract=best;
   var ib=$("interactBtn");
@@ -11124,6 +11359,7 @@ function netHandleMessage(msg){
       break;
     case "playerLeft":{
       var lp=netPlayers[msg.playerId];
+      if(lp&&homeRaider&&lp.name===homeRaider.name)homeRaider=null;
       if(lp&&lp.name&&partyMembers[lp.name]){delete partyMembers[lp.name];if(mode==="lobby"){partyRender();partyCheckStart();}}
       netRemovePlayer(msg.playerId);
       if(netMyId)netSetStatus("on");
@@ -11152,6 +11388,7 @@ function netHandleMessage(msg){
     case "raidAlert":
       /* only the owner of the raided house gets the alarm */
       if(msg.houseId&&netMyHouse&&msg.houseId!==netMyHouse)break;
+      markHomeRaider(msg.byName); /* he is in MY house: I can knock him */
       netShowRaidAlert(msg.byName);break;
     case "missionStarted":
       if(msg.byName&&msg.byName!==S.name)toast(msg.byName+" התחיל משימה",2400);
@@ -11265,9 +11502,9 @@ function damageNetZombie(nz,dmg,headshot,hitPos){
 }
 function netShowRaidAlert(byName){
   var el=$("raidAlert");if(!el)return;
-  $("raidAlertSub").textContent=(byName||"שחקן")+" נמצא בתוך הבית שלך עכשיו — רוץ הביתה!";
+  $("raidAlertSub").textContent=(byName||"שחקן")+" נמצא בתוך הבית שלך עכשיו — רוץ הביתה! הפל אותו לנוק, קח בחזרה את הציוד שגנב, וסיים אותו";
   el.classList.remove("hidden");
-  SFX.alarm();setTimeout(function(){SFX.alarm();},650);
+  SFX.raidAlert();
   camShake=Math.max(camShake,.35);
   clearTimeout(netRaidAlertTimer);
   netRaidAlertTimer=setTimeout(function(){el.classList.add("hidden");},7000);
@@ -11317,10 +11554,18 @@ function netTick(dt){
     if(dist>.02){
       var f=Math.min(1,dt*9);
       mp.x+=dx*f;mp.z+=dz*f;
-      rp.walkT+=dt*(dist>1.2?1.9:1.3);
-      animateWalk(rp.mesh,rp.walkT,1,false);
+      if(!rp.downed){rp.walkT+=dt*(dist>1.2?1.9:1.3);animateWalk(rp.mesh,rp.walkT,1,false);}
     }
     rp.mesh.rotation.y=netLerpAngle(rp.mesh.rotation.y,rp.tYaw,Math.min(1,dt*10));
+    if(rp.downed){
+      /* knocked by the homeowner: flat on the floor, no walking, no bike —
+         until the 40 seconds run out or the homeowner finishes him */
+      rp.mesh.rotation.x=lerp(rp.mesh.rotation.x,-Math.PI/2,Math.min(1,dt*6));
+      rp.mesh.position.y=lerp(rp.mesh.position.y,.25,Math.min(1,dt*6));
+      continue;
+    }
+    if(rp.mesh.rotation.x<-.01||rp.mesh.rotation.x>.01)
+      rp.mesh.rotation.x=lerp(rp.mesh.rotation.x,0,Math.min(1,dt*8));
     /* his bike is a shared world object: keep the same bike mesh where he
        has it — under him while he rides, parked where he left it */
     var bv=(rp.bike&&vehicles[rp.bike.i])?vehicles[rp.bike.i]:null;
@@ -11337,6 +11582,12 @@ function netTick(dt){
       if(bv.collider){bv.collider.cx=bv.mesh.position.x;bv.collider.cz=bv.mesh.position.z;}
     }else if(!bv)rp.mesh.position.y=0;
   }
+  /* keep the loot-back prompt glued to the knocked intruder's body */
+  var drpNow=downedRaiderRp();
+  if(drpNow){knockIt.x=drpNow.mesh.position.x;knockIt.z=drpNow.mesh.position.z;}
+  /* and the revive prompt glued to any other knocked player's body */
+  var dOrp=downedOtherRp();
+  if(dOrp){reviveIt.x=dOrp.mesh.position.x;reviveIt.z=dOrp.mesh.position.z;}
   /* shared server zombies: glide toward server positions */
   for(var zid in netZombies){
     var nz=netZombies[zid],zp=nz.mesh.position;
@@ -11367,13 +11618,13 @@ function netMinimapDots(g,px,pz){
   for(var zid in netZombies){
     var nz=netZombies[zid];
     if(nz.dead)continue;
-    g.beginPath();g.arc(px(nz.mesh.position.x),pz(nz.mesh.position.z),nz.kind==="giant"?5.5:4,0,7);g.fill();
+    g.beginPath();g.arc(px(nz.mesh.position.x),pz(nz.mesh.position.z),nz.kind==="giant"?7:5.2,0,7);g.fill();
   }
   for(var id in netPlayers){
     var rp=netPlayers[id];
-    g.fillStyle="#ffffff";
-    g.beginPath();g.arc(px(rp.mesh.position.x),pz(rp.mesh.position.z),4.5,0,7);g.fill();
-    g.strokeStyle="#241600";g.lineWidth=1.4;g.stroke();
+    g.fillStyle=rp.downed?"#ff9d5c":"#ffffff";
+    g.beginPath();g.arc(px(rp.mesh.position.x),pz(rp.mesh.position.z),6,0,7);g.fill();
+    g.strokeStyle="#241600";g.lineWidth=1.5;g.stroke();
   }
 }
 /* ================= SHARED WORLD SYNC — trunks, drops, wardrobe raids ====
@@ -11469,6 +11720,227 @@ function dropPackEntry(pack,idx){
   if(pack===S.bikeTrunk)netBroadcastTrunk();
   toast("זרקת "+packEntryName(e)+" על הרצפה — כל חבר בשרת יכול להרים אותו");
   updateHUD();updateHotbar();
+}
+/* ================= HOME DEFENSE — knocking the intruder =================
+   When a player breaks into YOUR house to loot your wardrobe, you can
+   fight back — but a kill by the homeowner is never instant. The
+   intruder drops into a KNOCK (downed) state instead of dying: he lies
+   on the floor, cannot move or shoot, and has 40 seconds before he
+   dies for real. While he is down, the homeowner can walk up to him,
+   take back the gear he stole (out of his backpack, entry by entry),
+   and then finish him — or let the 40 seconds run out.
+   Only the homeowner can do this, only to the intruder inside his own
+   house: the intruder's client accepts HWZ_HIT damage only from the
+   owner of the house he is raiding / standing in, and only the player
+   who knocked him can loot or finish him. All of it rides the chat
+   channel like every other HWZ system:
+   - HWZ_HIT:{to,dmg}        homeowner -> intruder: one landed hit
+   - HWZ_DOWNED:{by}          intruder broadcasts: I am knocked, by him
+   - HWZ_UP                   intruder broadcasts: the knock is over
+   - HWZ_FINISH:{to}          homeowner -> intruder: finish him for real
+   - HWZ_PACKREQ:<name>       homeowner asks the downed intruder's pack
+   - HWZ_PACK:{to,pack}       the intruder answers with his backpack
+   - HWZ_PACKTAKE:{to,idx}    homeowner takes one entry back
+   - HWZ_PACKGIVE:{to,e}      the intruder hands that entry over */
+var KNOCK_SECONDS=40;
+var downed={active:false,by:"",endsAt:0,lastShown:-1}; /* ME, knocked */
+var homeRaider=null;        /* {name,until} — who is inside MY house now */
+var knockLootTarget=null,knockPack=null; /* the loot-back panel state */
+function markHomeRaider(name){
+  if(name&&name!==S.name)homeRaider={name:name,until:Date.now()+90000};
+}
+function raiderRp(){
+  if(!homeRaider||Date.now()>homeRaider.until)return null;
+  return friendOnline(homeRaider.name);
+}
+function downedRaiderRp(){
+  for(var id in netPlayers){
+    var rp=netPlayers[id];
+    if(rp.downed&&rp.downedBy===S.name)return rp;
+  }
+  return null;
+}
+/* the homeowner's hits on the intruder: same body spheres as a zombie */
+function rayHitRaider(origin,dir,maxDist){
+  var rp=raiderRp();
+  if(!rp||rp.downed)return null;
+  var p=rp.mesh.position,bestT=maxDist,headshot=false,hit=false;
+  [[1.15,.52,false],[1.72,.24,true]].forEach(function(part){
+    var center=new THREE.Vector3(p.x,part[0],p.z);
+    var oc=origin.clone().sub(center);
+    var b=oc.dot(dir),c=oc.dot(oc)-part[1]*part[1];
+    var disc=b*b-c;if(disc<0)return;
+    var t=-b-Math.sqrt(disc);
+    if(t>0&&t<bestT){bestT=t;headshot=part[2];hit=true;}
+  });
+  return hit?{rp:rp,t:bestT,headshot:headshot}:null;
+}
+function hitRaider(hit,dmg,hitPos){
+  showHitmark(false);
+  spawnParticles(hitPos,0x8e1f1f,10,2.2,.5,.05,8);
+  dmgNumber(hitPos,Math.round(dmg)+(hit.headshot?" HEADSHOT":""),"#ff9d5c");
+  SFX.hit();
+  netSend({type:"chat",text:"HWZ_HIT:"+JSON.stringify({to:hit.rp.name,dmg:Math.max(1,Math.round(dmg))})});
+}
+/* does a hit from `fromName` count? Only from the owner of the house I
+   am raiding right now — or of the house I am physically standing in */
+function ownerHitApplies(fromName){
+  if(!fromName||fromName===S.name)return false;
+  if(raidState.active&&raidState.house>=0){
+    var o=houseOwnerPlayer(raidState.house);
+    if(o&&o.name===fromName)return true;
+  }
+  var rp=friendOnline(fromName);
+  if(rp&&rp.houseId){
+    var hi=parseInt(String(rp.houseId).replace(/\D/g,""),10)-1;
+    var h=HOUSES[hi];
+    if(h&&Math.hypot(player.pos.x-h.x,player.pos.z-h.z)<9.5)return true;
+  }
+  return false;
+}
+function hurtByOwner(dmg,fromName){
+  if(mode!=="play"||downed.active||player.hp<=0)return;
+  if(godSuitOn())return; /* the rarest suit: fully immune, as always */
+  if(!ownerHitApplies(fromName))return;
+  player.lastHurt=performance.now();
+  var rest=dmg;
+  if(player.shield>0){var ab=Math.min(player.shield,rest);player.shield-=ab;rest-=ab;}
+  player.hp-=rest;
+  $("dmgVin").style.opacity=.95;
+  setTimeout(function(){$("dmgVin").style.opacity=downed.active?.6:(player.hp<30?.55:0);},160);
+  SFX.hurt();camShake=Math.max(camShake,.4);updateHUD();
+  if(player.hp<=0){
+    /* the homeowner never kills outright — the intruder goes DOWN */
+    enterDowned(fromName);
+    if(!downed.active)playerDie();
+  }
+}
+function enterDowned(byName){
+  if(downed.active||mode!=="play")return;
+  downed={active:true,by:byName,endsAt:performance.now()+KNOCK_SECONDS*1000,lastShown:-1};
+  player.hp=5;player.healing=0;player.reloading=0;
+  player.ads=false;$("adsBtn").classList.remove("on");
+  firing=false;
+  if(riding)exitVehicle();
+  closePanel();hideModal();
+  $("downedSub").textContent=byName+" הפיל אותך בתוך הבית שלו. הוא יכול לקחת בחזרה את הציוד שגנבת מהתיק שלך — ואז לסיים אותך.";
+  $("downedSecs").textContent=KNOCK_SECONDS;
+  $("downedBanner").classList.remove("hidden");
+  $("dmgVin").style.opacity=.6;
+  netSend({type:"chat",text:"HWZ_DOWNED:"+JSON.stringify({by:byName})});
+  SFX.kill();buzz([70,50,70]);camShake=Math.max(camShake,.55);
+  toast("הופלת לנוק בבית של "+byName+"!",3600);
+  updateHUD();
+}
+function exitDowned(){
+  if(!downed.active)return;
+  downed.active=false;downed.by="";
+  $("downedBanner").classList.add("hidden");
+  if(player.hp>0)$("dmgVin").style.opacity=player.hp<30?.55:0;
+  netSend({type:"chat",text:"HWZ_UP"});
+}
+/* walk up to the knocked intruder: one prompt opens the loot-back panel */
+var knockIt={x:0,z:0,r:2.7,
+  cond:function(){return !!downedRaiderRp();},
+  label:function(){return "הפורץ בנוק! חפש אצלו — קח בחזרה ציוד או סיים אותו";},
+  fn:function(){var rp=downedRaiderRp();if(rp)openKnockPanel(rp);}};
+interactables.push(knockIt);
+function openKnockPanel(rp){
+  knockLootTarget=rp.name;knockPack=null;
+  netSend({type:"chat",text:"HWZ_PACKREQ:"+rp.name});
+  openPanel("הפורץ בנוק — "+rp.name,"הפלת את "+rp.name+" בתוך הבית שלך. יש לו "+KNOCK_SECONDS+" שניות בנוק לפני שהוא מת סופית: קח בחזרה מהתיק שלו את הציוד שגנב ממך, ואז סיים אותו אם תרצה.");
+  renderKnockPanel();
+}
+function renderKnockPanel(){
+  var body=$("panelBody");if(!body||$("panel").classList.contains("hidden")||!knockLootTarget)return;
+  var html="";
+  if(!knockPack)html+='<p class="sub">מבקש את תכולת התיק של הפורץ…</p>';
+  else if(!knockPack.length)html+='<p class="sub">התיק של הפורץ ריק — אין עליו ציוד לקחת בחזרה.</p>';
+  else{
+    html+='<div class="invSlots">'+knockPack.map(function(e,i){
+      return '<div class="packSlot"><img src="'+packEntryImg(e)+'" alt="'+packEntryName(e)+'">'
+        +'<span class="rarity '+packEntryRarity(e)+'">'+RARITY[packEntryRarity(e)].name+'</span>'
+        +'<h4>'+packEntryName(e)+(e.n?' ×'+e.n:"")+'</h4>'
+        +'<button class="miniBtn gold" data-ktake="'+i+'">קח בחזרה</button></div>';
+    }).join("")+'</div><p class="sub">כל פריט שתיקח יוצא מהתיק של '+escHtml(knockLootTarget)+' באותו רגע ועובר אליך.</p>';
+  }
+  html+='<button class="bigBtn" id="knockFinishBtn" style="background:linear-gradient(180deg,#e5483c,#8e130c);color:#fff;width:100%;margin-top:14px">סיים את הפורץ</button>';
+  html+='<button class="bigBtn" id="knockReviveBtn" style="background:linear-gradient(180deg,#58b368,#2e7d3f);color:#fff;width:100%;margin-top:10px">הרם אותו מנוק ('+REVIVE_SECONDS+' שניות)</button>';
+  body.innerHTML=html;
+  body.querySelectorAll("[data-ktake]").forEach(function(b){
+    b.onclick=function(){
+      netSend({type:"chat",text:"HWZ_PACKTAKE:"+JSON.stringify({to:knockLootTarget,idx:+b.getAttribute("data-ktake")})});
+      toast("לוקח בחזרה מהפורץ…");
+    };
+  });
+  var fb=$("knockFinishBtn");
+  if(fb)fb.onclick=function(){
+    var rp=downedRaiderRp();
+    netSend({type:"chat",text:"HWZ_FINISH:"+JSON.stringify({to:knockLootTarget})});
+    if(rp){rp.downed=false;rp.downedBy="";}
+    if(homeRaider&&homeRaider.name===knockLootTarget)homeRaider=null;
+    knockLootTarget=null;knockPack=null;
+    closePanel();SFX.kill();
+    toast("סיימת את הפורץ — הבית שלך שוב בטוח",3400);
+  };
+  var rvb=$("knockReviveBtn");
+  if(rvb)rvb.onclick=function(){var rp=downedRaiderRp();if(rp)startRevive(rp);};
+}
+/* ================= REVIVE — lifting a knocked player back up ==========
+   Anyone standing by a knocked player can lift him: a friend of his on
+   the server, or the homeowner himself — say he took his gear back and
+   would rather let the intruder live. One press on the «הרם מנוק»
+   prompt starts the lift; it then runs gradually over ~15 seconds with
+   a small white progress bar, never instantly. Wander too far from the
+   body and the lift breaks off. On completion the knocked player
+   stands up with 40 HP. Messages:
+   - HWZ_REVIVING:{to}  "I started lifting you" (his banner says so)
+   - HWZ_REVIVE:{to}    "the lift is done — get up" */
+var REVIVE_SECONDS=15;
+var reviveChan={active:false,target:"",t0:0};
+function downedOtherRp(){
+  for(var id in netPlayers){
+    var rp=netPlayers[id];
+    if(rp.downed&&rp.downedBy!==S.name)return rp;
+  }
+  return null;
+}
+var reviveIt={x:0,z:0,r:2.7,
+  cond:function(){return !!downedOtherRp()&&!reviveChan.active;},
+  label:function(){var rp=downedOtherRp();return rp?("הרם את "+rp.name+" מנוק"):"";},
+  fn:function(){var rp=downedOtherRp();if(rp)startRevive(rp);}};
+interactables.push(reviveIt);
+function startRevive(rp){
+  if(reviveChan.active||downed.active||mode!=="play"||riding||player.hp<=0)return;
+  reviveChan={active:true,target:rp.name,t0:performance.now()};
+  closePanel();
+  $("reviveLbl").textContent="מרים את "+rp.name+" מנוק…";
+  $("reviveFill").style.width="0%";
+  $("reviveBar").classList.remove("hidden");
+  netSend({type:"chat",text:"HWZ_REVIVING:"+JSON.stringify({to:rp.name})});
+  SFX.heal();
+}
+function cancelRevive(){
+  reviveChan.active=false;reviveChan.target="";
+  $("reviveBar").classList.add("hidden");
+}
+function reviveTick(){
+  if(!reviveChan.active)return;
+  if(mode!=="play"||player.hp<=0||downed.active){cancelRevive();return;}
+  var rp=friendOnline(reviveChan.target);
+  if(!rp||!rp.downed){cancelRevive();return;}
+  if(Math.hypot(player.pos.x-rp.mesh.position.x,player.pos.z-rp.mesh.position.z)>4.2){
+    cancelRevive();toast("ההרמה הופסקה — התרחקת מדי מהשחקן שבנוק",2600);return;
+  }
+  var p=(performance.now()-reviveChan.t0)/(REVIVE_SECONDS*1000);
+  $("reviveFill").style.width=Math.min(100,Math.round(p*100))+"%";
+  if(p>=1){
+    var name=reviveChan.target;
+    cancelRevive();
+    netSend({type:"chat",text:"HWZ_REVIVE:"+JSON.stringify({to:name})});
+    toast("הרמת את "+name+" מנוק — הוא חזרה על הרגליים!",3200);
+    SFX.levelup();buzz([35,45,35]);
+  }
 }
 /* ================= ITEM TRANSFERS — every container talks to every other ==
    From any slot (backpack / bike trunk / car trunk / wardrobe) the player
@@ -11582,7 +12054,7 @@ function openStorageItemMenu(spec){
 /* dropping the weapon in hand is NOT a HUD button any more: it happens
    from the item menus — open the backpack or the wardrobe, tap the item
    and choose «זרוק על הרצפה». Picking a ground drop up happens through
-   the contextual interact prompt («הרם …») next to the drop itself. */
+   the contextual interact button («הרם …») next to the drop itself. */
 /* the same action menu for gear carried ON the player (the wardrobe's
    loot tab lists it): drop it on the floor, or put it into the backpack,
    the bike trunk, the car trunk or the wardrobe */
@@ -11870,8 +12342,9 @@ function netSyncHandle(msg){
     if(text.indexOf("HWZ_DROPGONE:")===0){removeDrop(text.slice(13));return;}
     if(text.indexOf("HWZ_WARDREQ:")===0){
       if(text.slice(12)===S.name){
+        markHomeRaider(from); /* he is at MY wardrobe: I can knock him */
         netSend({type:"chat",text:"HWZ_WARD:"+JSON.stringify({to:from,storage:S.storage})});
-        toast("🚨 "+from+" פורץ לארון בבית שלך עכשיו!",4200);SFX.alarm();
+        toast("🚨 "+from+" פורץ לארון בבית שלך עכשיו!",4200);SFX.raidAlert();
       }
       return;
     }
@@ -11894,6 +12367,87 @@ function netSyncHandle(msg){
     if(text.indexOf("HWZ_WARDLOOT:")===0){
       var l=JSON.parse(text.slice(15));
       if(l.to===S.name){applyPackEntry(l.e);toast("גנבת מהארון של "+from+": "+packEntryName(l.e),3200);}
+      return;
+    }
+    /* ---- home defense: the knock (downed) system ---- */
+    if(text.indexOf("HWZ_HIT:")===0){
+      var hh=JSON.parse(text.slice(8));
+      if(hh.to===S.name)hurtByOwner(hh.dmg||1,from);
+      return;
+    }
+    if(text.indexOf("HWZ_DOWNED:")===0){
+      var dn=JSON.parse(text.slice(11));
+      var drp2=friendOnline(from);
+      if(drp2){drp2.downed=true;drp2.downedBy=dn.by||"";}
+      if(dn.by===S.name){
+        toast("💥 הפלת את "+from+" לנוק בתוך הבית שלך! רוץ אליו — קח בחזרה את הציוד וסיים אותו ("+KNOCK_SECONDS+" שניות)",4600);
+        SFX.kill();
+      }
+      return;
+    }
+    if(text.indexOf("HWZ_UP")===0){
+      var urp=friendOnline(from);
+      if(urp){urp.downed=false;urp.downedBy="";}
+      if(knockLootTarget===from){
+        knockLootTarget=null;knockPack=null;
+        if(!$("panel").classList.contains("hidden")){closePanel();toast("הנוק של "+from+" נגמר",2800);}
+      }
+      return;
+    }
+    if(text.indexOf("HWZ_FINISH:")===0){
+      var fq=JSON.parse(text.slice(11));
+      if(fq.to===S.name&&downed.active&&downed.by===from){
+        toast(from+" סיים אותך בבית שלו",3600);
+        exitDowned();playerDie();
+      }
+      return;
+    }
+    if(text.indexOf("HWZ_REVIVING:")===0){
+      var rg=JSON.parse(text.slice(13));
+      if(rg.to===S.name&&downed.active)
+        $("downedSub").textContent=from+" מרים אותך מנוק — עוד כמה שניות ואתה על הרגליים";
+      return;
+    }
+    if(text.indexOf("HWZ_REVIVE:")===0){
+      var rq=JSON.parse(text.slice(11));
+      if(rq.to===S.name&&downed.active){
+        /* the lifter must actually be standing by my body */
+        var rrp=friendOnline(from);
+        if(rrp&&Math.hypot(player.pos.x-rrp.tx,player.pos.z-rrp.tz)<6){
+          exitDowned();
+          player.hp=40;updateHUD();SFX.heal();
+          toast(from+" הרים אותך מנוק! חזרת עם 40 חיים",3800);
+        }
+      }
+      return;
+    }
+    if(text.indexOf("HWZ_PACKREQ:")===0){
+      /* only the homeowner who knocked me may look into my pack */
+      if(text.slice(12)===S.name&&downed.active&&downed.by===from)
+        netSend({type:"chat",text:"HWZ_PACK:"+JSON.stringify({to:from,pack:S.backpack})});
+      return;
+    }
+    if(text.indexOf("HWZ_PACK:")===0){
+      var pw=JSON.parse(text.slice(9));
+      if(pw.to===S.name&&knockLootTarget===from){knockPack=pw.pack||[];renderKnockPanel();}
+      return;
+    }
+    if(text.indexOf("HWZ_PACKTAKE:")===0){
+      var pt=JSON.parse(text.slice(13));
+      if(pt.to===S.name&&downed.active&&downed.by===from){
+        var pe=S.backpack[pt.idx];
+        if(pe){
+          S.backpack.splice(pt.idx,1);save();updateHUD();updateHotbar();
+          netSend({type:"chat",text:"HWZ_PACKGIVE:"+JSON.stringify({to:from,e:pe})});
+          netSend({type:"chat",text:"HWZ_PACK:"+JSON.stringify({to:from,pack:S.backpack})});
+          toast(from+" לקח ממך בחזרה: "+packEntryName(pe),3400);
+        }
+      }
+      return;
+    }
+    if(text.indexOf("HWZ_PACKGIVE:")===0){
+      var pg=JSON.parse(text.slice(13));
+      if(pg.to===S.name){applyPackEntry(pg.e);toast("לקחת בחזרה מהפורץ: "+packEntryName(pg.e),3200);}
       return;
     }
   }catch(e){}
@@ -12052,6 +12606,7 @@ $("chatInput").addEventListener("keydown",function(e){
 
 setupInput();
 setTimeout(init,60);
+
 </script>
 </body>
 </html>
