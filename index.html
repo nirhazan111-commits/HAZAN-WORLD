@@ -5919,8 +5919,28 @@ var BP_TIERS=[];
   }
 })();
 
-/* ================= SAVE ================= */
+/* ================= SAVE =================
+   THE SAVE KEY NEVER CHANGES. It has been "hazanWorldTownV1" since the
+   first town build and it stays that string in every future update —
+   renaming it is what used to make returning players look like brand
+   new ones. Around that one fixed key the save is now armoured:
+   1) every save() also writes a BACKUP copy under a second fixed key;
+   2) load() recovers from the backup (or from any older/legacy save it
+      finds on the device) instead of ever starting over a player who
+      already has progress — migration, never deletion;
+   3) a save whose stored data is unreadable is NEVER overwritten by a
+      fresh default state: the raw text is kept, the backup is tried,
+      and only a device with truly nothing on it is a new player;
+   4) save() refuses to overwrite a rich stored save with an untouched
+      fresh-default state (the classic "second tab / failed load wiped
+      me" accident);
+   5) progress is flushed on pagehide / tab-hide and on a slow timer,
+      not only at the moments the game happens to call save() — money,
+      XP and gear earned seconds before closing the tab survive.
+   The owner's mark (S.owner / the rarest suit) lives inside this same
+   save, so the admin panel survives updates exactly like the money. */
 var SAVE_KEY="hazanWorldTownV1";
+var SAVE_KEY_BACKUP="hazanWorldTownV1_backup";
 var S=null;
 function defaultState(){
   return {name:"שחקן",gender:"male",level:1,xp:0,money:50000,gold:10,
@@ -5930,16 +5950,91 @@ function defaultState(){
     sens:1,quality:"auto",sound:true,vibrate:true,seenHelp:false,autoPerf:0,
     houseLevel:1,daily:null,season:null,owner:false,adminBans:[]};
 }
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+/* how much a save object is "worth": used ONLY to decide which of two
+   on-device copies is the real progress when they disagree (primary vs
+   backup vs a legacy key). The owner's mark outweighs everything — a
+   device that was ever the owner's must never be "recovered" into a
+   non-owner state. */
+function saveScore(d){
+  if(!d||typeof d!=="object")return -1;
+  var sc=0;
+  if(d.owner===true||(d.ownedSkins&&d.ownedSkins.indexOf(119)>=0))sc+=100000000;
+  sc+=(+d.level||1)*1000000;
+  sc+=(+d.missionsDone||0)*10000;
+  if(d.missionDoneMap)sc+=Object.keys(d.missionDoneMap).length*10000;
+  sc+=(+d.money||0);
+  sc+=(+d.gold||0)*100;
+  sc+=(d.ownedSkins?d.ownedSkins.length:0)*5000;
+  sc+=(d.ownedWeapons?d.ownedWeapons.length:0)*2000;
+  sc+=(+d.houseLevel||1)*3000;
+  sc+=(+d.bpPoints||0);
+  return sc;
+}
+function saveLooksFresh(d){
+  return !!d&&(+d.level||1)<=1&&(+d.missionsDone||0)===0
+    &&(!d.missionDoneMap||Object.keys(d.missionDoneMap).length===0)
+    &&(d.money===undefined||+d.money===50000)&&(+d.gold||0)<=10
+    &&(!d.ownedSkins||d.ownedSkins.length<=1)&&d.owner!==true;
+}
+function save(){
+  if(!S)return;
+  try{
+    var txt=JSON.stringify(S);
+    /* overwrite guard: an untouched fresh-default state may never
+       replace a stored save that carries real progress */
+    var cur=null;try{cur=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");}catch(e){}
+    if(cur&&saveLooksFresh(S)&&saveScore(cur)>saveScore(S)+1000)return;
+    localStorage.setItem(SAVE_KEY,txt);
+    try{localStorage.setItem(SAVE_KEY_BACKUP,txt);}catch(e){}
+  }catch(e){}
+}
+/* read one storage key into a plain object, or null */
+function readSaveKey(key){
+  try{var raw=localStorage.getItem(key);if(!raw)return null;var d=JSON.parse(raw);return (d&&typeof d==="object")?d:null;}catch(e){return null;}
+}
+/* find the best OTHER save on this device: the backup slot, or any
+   legacy/alternate key an older build may have written. Returns
+   {key,data} or null. Keys that are not saves (ban flag, device pick)
+   are excluded by name. */
+function findRescueSave(){
+  var best=null,bestScore=-1;
+  var bk=readSaveKey(SAVE_KEY_BACKUP);
+  if(bk){best={key:SAVE_KEY_BACKUP,data:bk};bestScore=saveScore(bk);}
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k===SAVE_KEY||k===SAVE_KEY_BACKUP)continue;
+      if(k==="hazanWorldBanned"||k==="hwz_device")continue;
+      if(!/hazan|hwz|hazanworld/i.test(k))continue;
+      var d=readSaveKey(k);
+      if(d&&saveScore(d)>bestScore){best={key:k,data:d};bestScore=saveScore(d);}
+    }
+  }catch(e){}
+  return best;
+}
 /* true only when this device has NO save at all: a brand-new player,
    who gets the character-creation screen before the lobby. A returning
-   player (any existing save) goes straight in, exactly as before. */
+   player (any existing save — primary, backup or legacy) goes straight
+   in, exactly as before. */
 var isNewPlayer=false;
 function load(){
   S=defaultState();
-  var raw=null;
-  try{raw=localStorage.getItem(SAVE_KEY);if(raw){var d=JSON.parse(raw);for(var k in d)S[k]=d[k];}}catch(e){}
-  isNewPlayer=!raw;
+  var raw=null,parsed=null;
+  try{raw=localStorage.getItem(SAVE_KEY);}catch(e){}
+  if(raw){try{parsed=JSON.parse(raw);}catch(e){parsed=null;}}
+  var data=(parsed&&typeof parsed==="object")?parsed:null;
+  if(!data||saveLooksFresh(data)){
+    /* primary missing, unreadable, or just a fresh shell while a richer
+       save exists on the device (backup / legacy key): adopt the richer
+       one — migrate it into the primary key, never delete anything */
+    var rescue=findRescueSave();
+    if(rescue&&(!data||saveScore(rescue.data)>saveScore(data))){
+      data=rescue.data;
+      try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));}catch(e){}
+    }
+  }
+  if(data){for(var k in data)S[k]=data[k];}
+  isNewPlayer=!data;
   if(S.gender!=="male"&&S.gender!=="female")S.gender="male";
   if(S.level>=100){S.level=100;}
   if(!S.storage)S.storage={weapons:[],bandages:0,arrows:0,ammo:{},vest:0,kits:0,wardKits:0};
@@ -5978,6 +6073,14 @@ function load(){
   }
 }
 load();
+/* flush the save whenever the page is about to go away or hide, and on
+   a slow timer while playing: progress earned since the last explicit
+   save() (a mission finished, money looted, a level gained) is written
+   down before the tab can close — closing the game never costs a
+   player anything any more. */
+window.addEventListener("pagehide",function(){save();});
+document.addEventListener("visibilitychange",function(){if(document.hidden)save();});
+setInterval(function(){if(S)save();},15000);
 function xpForLevel(l){return 150+l*70;}
 function levelLabel(){return S.level>=100?"MAX":"רמה "+S.level;}
 function addXP(n){
@@ -7013,7 +7116,7 @@ var HUBS=[
  {name:"שכונת המערב",x:-166,z:-136}
 ];
 var truckPos={x:21,z:21,rot:-.7}; /* the sell truck: a fixed spot, a truck and its merchant — moved in from the ring-road corner it used to sit on, so the road stays clear */
-var truck2Pos={x:168,z:116,rot:-2.2}; /* a second, identical sell truck at the far end of the map */
+var truck2Pos={x:-23,z:22.6,rot:0}; /* the second sell van — the owner asked for the sale points IN the town and close, not at the far ends of the map: this one stands on the west grass inside the ring square, window facing the town centre, a short connector off the west ring road (roadTo below) and clear of every road itself (checked: every corner 4.4m+ from the nearest centreline, outside the roundabout band) */
 /* the three working stalls stand ON the plaza flagstone, pulled in
    to a 10m ring around the fountain: at their old spots (~15m out)
    their canopies and side crates overhung the roundabout's asphalt.
@@ -7563,7 +7666,10 @@ function nearestRoadPoint(x,z){
    reads the same corrected positions. ---- */
 function plotRoadClear(cx,cz,rot,hw,hd){
   var c=Math.cos(rot),s=Math.sin(rot),worst=1e9,wp=null;
-  [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd],[0,-hd],[hw,0],[0,hd],[-hw,0]].forEach(function(p){
+  /* the CENTRE is checked too: a big plot whose centre sits on a road
+     could pass a corners-only test (every corner off the asphalt while
+     the road runs straight through the middle) — that hole is closed */
+  [[0,0],[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd],[0,-hd],[hw,0],[0,hd],[-hw,0]].forEach(function(p){
     var wx=cx+p[0]*c-p[1]*s,wz=cz+p[0]*s+p[1]*c;
     var rp=nearestRoadPoint(wx,wz);
     if(rp&&rp.d<worst){worst=rp.d;wp=rp;}
@@ -8374,7 +8480,14 @@ function buildSellTruck(tp,pathTo){
   box(.8,.8,.8,woodMat2,2.25,1.35,1.2,g);
   cyl(.36,.36,.95,mat(0x7a5a3a,.7,.3),2.3,.48,-3.4,g);
   addColliderRot(tp.x,tp.z,tp.rot,0,0,3.1,8.1);
-  addCollider(tp.x+2.2,tp.z+1.2,1.1,1.1);
+  /* the crates by the van are children of the ROTATED van group — their
+     collider must go through localToWorld like everything else. It used
+     to be placed at the raw unrotated offset (tp.x+2.2, tp.z+1.2): up to
+     ~4.5m away from the real crates, i.e. an invisible wall floating
+     beside the van (right where a car pulls up to the window) while the
+     crates themselves could be walked through. */
+  var crateW=localToWorld(tp.x,tp.z,tp.rot,2.2,1.2);
+  addCollider(crateW.x,crateW.z,1.1,1.1);
   /* the merchant himself — INSIDE the van, standing behind the window,
      facing out at whoever walks up to sell */
   var merchant=buildHuman({suit:{primary:"#a06a28",dark:"#4a3010",accent:"#ffd75e"},vest:0xd8b25c,cap:true,backpack:false,scale:1.04});
@@ -8611,11 +8724,16 @@ function buildTown(){
     }
     lamp(p[0],p[1]);
   });
-  /* town sign */
+  /* town sign — BESIDE the road, never on it: the posts used to stand
+     at x=±3, inside the main road's asphalt (half-width 3.5), with the
+     board spanning the lane like a gate and two colliders parked in
+     the driving line. The whole sign now stands on the grass verge
+     east of the road, posts at x=5.6 and x=11.6 — clear of the asphalt
+     by more than two metres, still the first thing you see coming in */
   var ts=new THREE.Mesh(new THREE.PlaneGeometry(7,1.75),new THREE.MeshStandardMaterial({map:TEX.sign("HAZAN WORLD","#3d2c18","#ffd75e"),roughness:.85,side:THREE.DoubleSide}));
-  ts.position.set(0,3.4,-20);scene.add(ts);
-  cyl(.12,.12,3.4,mat(0x6e4e30,.9),-3,1.7,-20,scene);cyl(.12,.12,3.4,mat(0x6e4e30,.9),3,1.7,-20,scene);
-  addCollider(-3,-20,.45,.45);addCollider(3,-20,.45,.45);
+  ts.position.set(8.6,3.4,-20);scene.add(ts);
+  cyl(.12,.12,3.4,mat(0x6e4e30,.9),5.6,1.7,-20,scene);cyl(.12,.12,3.4,mat(0x6e4e30,.9),11.6,1.7,-20,scene);
+  addCollider(5.6,-20,.45,.45);addCollider(11.6,-20,.45,.45);
   /* houses */
   HOUSES.forEach(function(h,i){buildHouse(h,i);});
   HOUSES.forEach(function(h,i){applyHouseVisuals(i,i===myHouseIdx?(S.houseLevel||1):(remoteHouseLv[i]||1));});
@@ -8640,7 +8758,7 @@ function buildTown(){
   });
   buildPoliceStation();
   buildSellTruck(truckPos);
-  buildSellTruck(truck2Pos,{x:176,z:158});
+  buildSellTruck(truck2Pos,{x:-13,z:22.6});
   /* market stalls */
   function stall(x,z,ry,color,label){
     var g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
@@ -8776,12 +8894,31 @@ function buildTown(){
   buildMotorcycle(-10,51,-.3,0x2456a8,"האופנוע הכחול");
   buildMotorcycle(10,51,.3,0x2e7a44,"האופנוע הירוק");
   buildMotorcycle(18,51,-.3,0xd8a018,"אופנוע הזהב");
-  /* crates & barrels scattered — every spot checked against the road
-     network, so nothing sits on the asphalt */
-  [[6,18],[-7,20],[16,-18],[-16,10],[25,8.5],[-26,-6]].forEach(function(p,i){
-    box(.95,.95,.95,new THREE.MeshStandardMaterial({map:TEX.wood,roughness:.9}),p[0],.48,p[1],scene).rotation.y=i*.7;
-    cyl(.36,.36,.95,mat(i%2?0x5a6e7a:0x7a5a3a,.7,.3),p[0]+1.1,.48,p[1]+.4,scene);
-    addCollider(p[0],p[1],1.1,1.1);addCollider(p[0]+1.1,p[1]+.4,.85,.85);
+  /* crates & barrels scattered — NOW really checked against the road
+     network: three of the hand spots sat ON the roundabout asphalt
+     (0.2–2m from its centreline) while the old comment merely claimed
+     a check that did not exist. Each crate+barrel pair is pushed away
+     from the nearest road point until BOTH pieces clear every road —
+     cross, ring square, roundabout and house connectors alike — by a
+     full margin, exactly like the lamp posts are. */
+  [[24,-14],[-7,20],[16,-18],[-16,10],[25,8.5],[-26,-6]].forEach(function(p,i){
+    var cx=p[0],cz=p[1];
+    for(var it=0;it<40;it++){
+      var worst=null,wd=1e9;
+      [[cx,cz],[cx+1.1,cz+.4]].forEach(function(q){
+        var rp=nearestRoadPoint(q[0],q[1]);
+        if(rp&&rp.d<wd){wd=rp.d;worst={x:rp.x,z:rp.z,qx:q[0],qz:q[1]};}
+      });
+      if(!worst||wd>=5.8)break;
+      var dx=cx-worst.x,dz=cz-worst.z,dl=Math.hypot(dx,dz);
+      if(dl<.01){dx=worst.qx-worst.x;dz=worst.qz-worst.z;dl=Math.hypot(dx,dz);}
+      if(dl<.01){dx=1;dz=0;dl=1;}
+      var push=(5.8-wd)+.3;
+      cx+=dx/dl*push;cz+=dz/dl*push;
+    }
+    box(.95,.95,.95,new THREE.MeshStandardMaterial({map:TEX.wood,roughness:.9}),cx,.48,cz,scene).rotation.y=i*.7;
+    cyl(.36,.36,.95,mat(i%2?0x5a6e7a:0x7a5a3a,.7,.3),cx+1.1,.48,cz+.4,scene);
+    addCollider(cx,cz,1.1,1.1);addCollider(cx+1.1,cz+.4,.85,.85);
   });
 }
 var vehicles=[],riding=null,vehicleSpeed=0;
@@ -11968,8 +12105,10 @@ function openSettings(){
     +'<div class="setRow"><div class="grow">ביצועים במכשיר הזה</div><span class="setVal" id="setPerf">מודד…</span></div>'
     +'<div class="setRow"><div class="grow">סאונד</div><button class="smallBtn" id="setSound">'+(S.sound?"פועל":"כבוי")+"</button></div>"
     +'<div class="setRow"><div class="grow">רטט</div><button class="smallBtn" id="setVibrate">'+(S.vibrate!==false?"פועל":"כבוי")+"</button></div>"
+    +'<div class="setRow"><div class="grow">ייצוא שמירה<div class="sub" style="margin:2px 0 0">קוד טקסט עם כל ההתקדמות שלך — להעברה למכשיר או לקישור אחר</div></div><button class="smallBtn" id="exportSaveBtn">ייצא</button></div>'
+    +'<div class="setRow"><div class="grow">ייבוא שמירה<div class="sub" style="margin:2px 0 0">הדבק קוד שמירה מקישור/מכשיר אחר — ההתקדמות תחזור בדיוק כמו שהייתה</div></div><button class="smallBtn" id="importSaveBtn">ייבא</button></div>'
     +'<div class="setRow"><div class="grow">איפוס התקדמות</div><button class="smallBtn danger" id="resetBtn">אפס הכל</button></div>'
-    +'<p class="sub" style="margin-top:14px">ההתקדמות נשמרת במכשיר הזה.</p>';
+    +'<p class="sub" style="margin-top:14px">ההתקדמות נשמרת במכשיר הזה, עם עותק גיבוי. מעבר לקישור או למכשיר אחר? ייצא את השמירה כאן וייבא אותה שם.</p>';
   clearInterval(window.__perfIv);
   var perfTick=function(){var el=$("setPerf");if(el)el.textContent=perfStats.fps+" FPS · "+perfStats.calls+" draw calls · רמה כעת: "+PERF_TIERS[perfTier].name+(qualityIsAuto()?" (אוטומטי)":"");};
   perfTick();window.__perfIv=setInterval(perfTick,600);
@@ -11981,6 +12120,65 @@ function openSettings(){
     perfBounds();save();applyQuality();toast("האיכות עודכנה");
   };
   $("setSound").onclick=function(){S.sound=!S.sound;if(!S.sound)engineStop();save();this.textContent=S.sound?"פועל":"כבוי";if(S.sound)SFX.click();};
+  /* ---- export / import: the save lives in THIS browser's storage,
+     under THIS link's domain — no server can reach it. The export code
+     is the bridge: open the old link, copy the code, open the new link,
+     paste it, and the exact progress (money, level, gear, house — and
+     the owner's mark, so the admin panel comes back too) is restored.
+     Import validates the code FIRST: a bad code changes nothing. ---- */
+  function saveToCode(){
+    var txt=JSON.stringify(S);
+    var b=btoa(unescape(encodeURIComponent(txt))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    return "HWZ1."+b;
+  }
+  function codeToSave(code){
+    if(!code)return null;
+    var t=String(code).replace(/\s+/g,"");
+    if(t.charAt(0)==="{"){try{return JSON.parse(t);}catch(e){return null;}}
+    if(t.indexOf("HWZ1.")===0)t=t.slice(5);
+    else if(t.indexOf("HWZ1:")===0)t=t.slice(5);
+    t=t.replace(/-/g,"+").replace(/_/g,"/");
+    while(t.length%4)t+="=";
+    try{
+      var json=decodeURIComponent(escape(atob(t)));
+      var d=JSON.parse(json);
+      if(!d||typeof d!=="object")return null;
+      if(typeof d.money!=="number"||typeof d.level!=="number")return null;
+      if(d.level<1||d.level>100)return null;
+      return d;
+    }catch(e){return null;}
+  }
+  $("exportSaveBtn").onclick=function(){
+    var code=saveToCode();
+    showModal('<h2>קוד השמירה שלך</h2><p class="msub">העתק את כל הקוד ושמור אותו. פתח את המשחק בקישור החדש ← הגדרות ← «ייבוא שמירה» — והדבק אותו שם. ההתקדמות שלך תחזור בדיוק כמו שהיא, כולל הכסף, הרמה, הציוד והבית.</p>'
+      +'<textarea id="expCode" readonly dir="ltr" style="width:100%;height:110px;border-radius:10px;padding:10px;font-size:11px;direction:ltr;text-align:left">'+code+'</textarea>'
+      +'<div class="modalBtns"><button id="expClose">סגור</button><button class="primary" id="expCopy">העתק קוד</button></div>');
+    $("expClose").onclick=hideModal;
+    $("expCopy").onclick=function(){
+      var ta=$("expCode");ta.focus();ta.select();
+      var done=function(){toast("הקוד הועתק — הדבק אותו בייבוא שמירה בקישור החדש");};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done,function(){try{document.execCommand("copy");done();}catch(e){toast("לחץ לחיצה ארוכה על הקוד ובחר «העתק»");}});}
+      else{try{document.execCommand("copy");done();}catch(e){toast("לחץ לחיצה ארוכה על הקוד ובחר «העתק»");}}
+    };
+  };
+  $("importSaveBtn").onclick=function(){
+    showModal('<h2>ייבוא שמירה</h2><p class="msub">הדבק כאן את קוד השמירה מהקישור הישן. הייבוא מחליף את ההתקדמות הנוכחית במכשיר הזה בהתקדמות שבקוד. קוד שגוי לא משנה שום דבר.</p>'
+      +'<textarea id="impCode" dir="ltr" placeholder="HWZ1.…" style="width:100%;height:110px;border-radius:10px;padding:10px;font-size:11px;direction:ltr;text-align:left"></textarea>'
+      +'<div class="modalBtns"><button id="impNo">ביטול</button><button class="primary" id="impYes">ייבא שמירה</button></div>');
+    $("impNo").onclick=hideModal;
+    $("impYes").onclick=function(){
+      var d=codeToSave($("impCode").value);
+      if(!d){toast("הקוד לא תקין — שום דבר לא השתנה. בדוק שהעתקת את כל הקוד");SFX.denied();return;}
+      var merged=defaultState();for(var k in d)merged[k]=d[k];
+      try{localStorage.setItem(SAVE_KEY,JSON.stringify(merged));localStorage.setItem(SAVE_KEY_BACKUP,JSON.stringify(merged));}catch(e){}
+      load(); /* re-runs every migration/sanity fix on the imported data */
+      save();
+      hideModal();closeSettings();
+      player.hp=100;player.shield=0;
+      rebuildLobbyChar();refreshViewModel();refreshLobby();updateHUD();
+      toast("השמירה יובאה בהצלחה! ההתקדמות שלך חזרה — "+fmt(S.money)+" כסף, "+levelLabel(),4200);SFX.win();
+    };
+  };
   $("resetBtn").onclick=function(){
     showModal('<h2>לאפס הכל?</h2><p class="msub">כל ההתקדמות, הכסף והסקינים יימחקו ותתחיל מחדש עם 50,000 כסף ו־10 מטבעות זהב.</p>'
       +'<div class="modalBtns"><button id="resetNo">ביטול</button><button class="primary" id="resetYes">כן, אפס</button></div>');
@@ -12061,7 +12259,7 @@ function adminPlaces(){
     {n:"דוכן נשקים",x:gunsStallPos.x+2.5,z:gunsStallPos.z+2.5},
     {n:"דוכן חרבות וקשתות",x:meleeStallPos.x+2.5,z:meleeStallPos.z+2.5},
     {n:"ואן מכירה — ליד הכיכר",p:truckPos},
-    {n:"ואן מכירה — קצה המפה",p:truck2Pos}
+    {n:"ואן מכירה — מערב העיירה",p:truck2Pos}
   ];
   HUBS.forEach(function(h){list.push({n:h.name,x:h.x,z:h.z});});
   HOUSES.forEach(function(h,i){if(i!==myHouseIdx)list.push({n:"בית מספר "+(i+1),p:h});});
