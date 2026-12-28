@@ -19,6 +19,14 @@ const boxUV = geo => { const g = geo.index ? geo.toNonIndexed() : geo; const p =
 const pbr = (t, k, color, o = {}) => new T.MeshStandardMaterial({ color, map: t[k + '_c'], roughnessMap: t[k + '_r'], metalnessMap: t[k + '_r'], normalMap: t[k + '_n'], roughness: 1, metalness: 1, normalScale: new T.Vector2(.45, .45), envMapIntensity: 1.9, ...o });
 export const SIGHT = .1095, RACK_T = 2, SHOW_T = 3.6;
 const FP_MODES = ['aim', 'reload', 'rack'];
+// one unit long from the elbow (y = 0) toward the wrist: thick, creased, with a cuff
+const SLEEVE = () => { const g = new T.LatheGeometry([[.048, -.45], [.054, -.15], [.054, .05], [.05, .22], [.052, .3], [.048, .42], [.05, .55], [.045, .7], [.047, .8], [.043, .92], [.046, .95], [.046, 1], [.037, 1]].map(([r, y]) => new T.Vector2(r * .9, y)), 18); g.computeVertexNormals(); return g };
+let camo;
+const sleeveMat = () => { if (!camo) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#77734f'; g.fillRect(0, 0, 256, 256); let n = 5; const r = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (const [col, count] of [['#565c3a', 46], ['#8d8560', 36], ['#4a3f2c', 30], ['#a39b76', 18]]) { g.fillStyle = col; for (let i = 0; i < count; i++) { const x = r() * 256, y = r() * 256; for (const [ox, oy] of [[0, 0], [-256, 0], [0, -256]]) { g.beginPath(); for (let k = 0; k < 5; k++) g.ellipse(x + ox + Math.sin(k * 2.1 + i) * 11, y + oy + Math.cos(k * 1.7 + i) * 8, 9 + (k * 3 + i) % 9, 5 + (k + i) % 6, i, 0, 6.3); g.fill() } } }
+  for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,230'},.09)`; g.fillRect(r() * 256, r() * 256, 2, 2) }
+  camo = new T.CanvasTexture(c); camo.colorSpace = T.SRGBColorSpace; camo.wrapS = camo.wrapT = T.RepeatWrapping; camo.repeat.set(2, 3); camo.anisotropy = 4 }
+  return new T.MeshStandardMaterial({ map: camo, roughness: .95, side: T.DoubleSide }) };
 const MAX = new T.Vector3(0, -1, -.2).normalize(), SEAT = new T.Vector3(0, -.008, -.012), HOLD = new T.Vector3(0, -.075, -.024); // magazine axis, seated centre, where the hand holds it (gun frame)
 export function makeMag(tx) {
   const g = new T.Group(), m = pbr(tx, 'metal', 0x4a4d53), b = pbr(tx, 'poly', 0x1d1f22), br = pbr(tx, 'metal', 0xe0a840, { roughness: .6 }), add = (geo, mt, y, z = 0) => { const o = new T.Mesh(boxUV(geo), mt); o.position.set(0, y, z); o.castShadow = true; o.frustumCulled = false; g.add(o) };
@@ -104,7 +112,7 @@ export class Actor {
     const put = (p, f, u, c, a, g = 0) => { L.p.lerp(p, a); L.f.normalize().lerp(f, a); L.u.normalize().lerp(u, a); L.c += (c - L.c) * a; L.g = (L.g || 0) * (1 - a) + a * g };
     if (s.mode === 'aim' || s.mode === 'reload' || s.mode === 'rack') {
       const dur = RACK_T, t = k * dur, on = s.mode !== 'aim', back = on ? S(t, 1.5, dur - .06) : 0, rl = on ? S(t, 0, .17) * (1 - back) : 0, rk = on ? S(t, .82, 1.06) : 0, up0 = on ? 1 - S(t, .16, .32) : 0;
-      const p = eye.clone().addScaledVector(aim, (this.isFP ? .39 : .43) - .034 * this.kick - this.kb[0]); gd = aim.clone().addScaledVector(up, .06 * this.kick + this.ku[0]).normalize(); gd.x += this.ky[0] * Math.cos(this.pitch); gd.normalize(); gu = up.clone(); gu.x += this.kr[0]; gu.normalize();
+      const p = eye.clone().addScaledVector(aim, (this.isFP ? .35 : .43) - .034 * this.kick - this.kb[0]); gd = aim.clone().addScaledVector(up, .06 * this.kick + this.ku[0]).normalize(); gd.x += this.ky[0] * Math.cos(this.pitch) + (this.isFP && !on ? .14 : 0); gd.normalize(); gu = up.clone(); gu.x += this.kr[0] + (this.isFP && !on ? .12 : 0); gu.normalize();
       if (on) { // the pistol swings across the body, left side to the eye
         const d1 = aim.clone().multiplyScalar(.34 + .3 * rk).addScaledVector(up, .4 + .5 * up0 + .28 * rk).add(V(.86 - .1 * up0 - .24 * rk, 0, 0)).normalize(), u1 = up.clone().addScaledVector(aim, -.5 + .1 * rk).add(V(-.1, 0, 0)); u1.addScaledVector(d1, -u1.dot(d1)).normalize();
         gd.lerp(d1, rl).normalize(); gu.lerp(u1, rl); gu.addScaledVector(gd, -gu.dot(gd)).normalize();
@@ -161,15 +169,21 @@ export class Actor {
       // first person: the arms start low on both sides of the eye, so the forearms come in from both lower corners
       const ub = this.b[U]; if (ub) { ub.userData.home ??= ub.position.clone(); ub.position.copy(ub.userData.home) }
       const low = this.isFP && FP_MODES.includes(s.mode);
-      if (low) P[U].copy(V(q * .42, -.33, 0).applyQuaternion(rot(X, -s.pitch))).add(this.fp);
+      if (low) P[U].copy(V(q * .40, -.36, 0).applyQuaternion(rot(X, -s.pitch))).add(this.fp);
       const sh = P[U], t = st.p.clone().addScaledVector(adj, H.leg && s2 === 'R' ? 0 : 1).add(off), d = t.clone().sub(sh); let L = Math.min(d.length(), (f.lu + f.lf) * .997); d.normalize(); const x = (f.lu * f.lu - f.lf * f.lf + L * L) / (2 * L), hh = Math.sqrt(Math.max(0, f.lu * f.lu - x * x));
-      const pole = low ? V(q * 1.2, -.6, -.2) : V(q * .75, -.8, -.45); pole.addScaledVector(d, -pole.dot(d)).normalize(); const el = sh.clone().addScaledVector(d, x).addScaledVector(pole, hh), wr = sh.clone().addScaledVector(d, L), ud = el.clone().sub(sh), fd = wr.clone().sub(el), n = ud.clone().cross(fd).normalize();
+      const pole = low ? V(q * 1.2, -.75, -.2) : V(q * .75, -.8, -.45); pole.addScaledVector(d, -pole.dot(d)).normalize(); const el = sh.clone().addScaledVector(d, x).addScaledVector(pole, hh), wr = sh.clone().addScaledVector(d, L), ud = el.clone().sub(sh), fd = wr.clone().sub(el), n = ud.clone().cross(fd).normalize();
       D[U].copy(basis(ud, n)).multiply(f.up); D[Fo].copy(basis(fd, n)).multiply(f.fo); P[Fo].copy(el); P[Ha].copy(wr); if (s2 === 'R' && H.tie) off.copy(wr).sub(t); D[Ha].copy(basis(st.f, st.u)).multiply(f.ha);
       const uu = st.u.clone().addScaledVector(st.f.clone().normalize(), -st.u.dot(st.f.clone().normalize())).normalize(), sg = s2 === 'R' ? 1 : -1, hb = basis(st.f, st.u);
       for (let i = 0; i < 5; i++) { let a = 0; ['', '1', '2'].forEach((j, z) => { const nn = `${s2} Finger${i}${j}`; if (!this.b[nn]) return; a += i === 0 ? st.c * .12 + (st.th || 0) * [1, .25, .2][z] : st.c * ((s2 === 'R' && i === 1) ? [.2, .75, .45][z] : [.75, 1.15, .7][z]); D[nn].copy(rot(uu, sg * a)); if (st.g > .01) D[nn].slerp(hb.clone().multiply(GRIP[s2].q[i][z]).multiply(hb.clone().invert()), Math.min(1, st.g)); D[nn].multiply(D[Ha]) }) } }
     // write bones
     for (const n of ORDER) { const b = this.b[n]; if (!b) continue; const p = this.par[n], Qw = this.Qw[n].copy(D[n]).multiply(this.Qb[n]); b.quaternion.copy(p ? this.Qw[p] : this.rootQ).invert().multiply(Qw); if (n === 'Pelvis') b.position.copy(P.Pelvis).applyMatrix4(this.rootInv) }
     if (this.isFP && FP_MODES.includes(s.mode)) for (const s2 of 'LR') { const b = this.b[s2 + ' UpperArm']; if (!b) continue; this.g.updateMatrixWorld(true); b.position.copy(b.parent.worldToLocal(this.g.localToWorld(P[s2 + ' UpperArm'].clone()))) }
+    // first person wears camouflage sleeves
+    if (this.gun) {
+      const show = this.isFP && !s.nogun;
+      if (show && !this.sleeves) this.sleeves = [0, 1].map(() => { const m = new T.Mesh(SLEEVE(), sleeveMat()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.g.add(m); return m });
+      this.sleeves?.forEach((m, i) => { const s2 = 'LR'[i], el = P[s2 + ' Forearm'], wr = P[s2 + ' Hand']; m.visible = show && !!el && !!wr; if (!m.visible) return; const d = wr.clone().sub(el); m.position.copy(el); m.quaternion.setFromUnitVectors(Y, d.clone().normalize()); m.scale.set(1, d.length() * .97, 1) });
+    }
     // gun
     if (this.gun) { const G = this.gun, m = new T.Matrix4(), z = H.gd.clone().normalize(), x = H.gu.clone().cross(z).normalize(), y = z.clone().cross(x); let gq, gp; if (H.att) { gq = new T.Quaternion().setFromRotationMatrix(m.makeBasis(x, y, z)); this.gq.slerp(gq, damp(s.snap || s.mode === 'rack' ? 200 : 30, dt)); gp = P['R Hand'].clone().add(GRIP.R.o.clone().negate().applyQuaternion(this.gq)); this.gp.copy(gp) } else { if (this.hol) { this.gq.copy(this.hol.quaternion); this.gp.copy(this.hol.position) } else { this.gq.setFromRotationMatrix(m.makeBasis(V(1,0,0), V(0,.1,1).normalize(), V(0,-1,.1).normalize())).premultiply(hy); this.gp.set(-.215, .93 - this.cr + bob, .0).applyQuaternion(hy) } }
       G.visible = !s.nogun; G.position.copy(this.gp); G.quaternion.copy(this.gq); this.slide *= Math.exp(-30 * dt); G.getObjectByName('slide').position.z = -.032 * Math.min(1.1, Math.max(this.slide, s.lock || 0, H.sl));
@@ -179,7 +193,8 @@ export class Actor {
   // first person: only outer faces are drawn, so the camera can sit inside the head
   setFP(on) { if (this.isFP === on) return; this.isFP = on; this.body.traverse(o => { if (o.isMesh) { const m = o.material; m.side0 ??= m.side; m.side = on ? T.FrontSide : m.side0; m.shadowSide = T.DoubleSide; m.needsUpdate = true } }) }
   // reflex dot: where the bore line through the camera crosses the window
-  setDot(p) { const d = this.gun.dot; if (!p) { d.position.set(0, SIGHT, .0385); d.visible = true; return } this.g.updateMatrixWorld(true); const q = this.gun.optic.worldToLocal(p.clone()); d.position.set(q.x, q.y, .0385); d.visible = Math.abs(q.x) < .0144 && Math.abs(q.y - SIGHT) < .0112 }
+  // the dot sits where the line of aim passes through the window, however the gun is turned
+  setDot(p, aim) { const d = this.gun.dot; if (!p) { d.position.set(0, SIGHT, .0385); d.visible = true; return } this.g.updateMatrixWorld(true); const o = this.gun.optic.worldToLocal(p.clone()), v = this.gun.optic.worldToLocal(p.clone().add(aim)).sub(o), q = o.addScaledVector(v, (.0385 - o.z) / v.z); d.position.set(q.x, q.y, .0385); d.visible = Math.abs(q.x) < .0144 && Math.abs(q.y - SIGHT) < .0112 }
   // recoil, for the picture only: a jolt that is gone by the next shot, and springs for back, up, side and roll.
   // The first shot of a string hits hardest.
   fire() { const k = this.t - this.last > .35 ? 1.3 : .86; this.last = this.t; this.kick = 1; this.kb[1] += .3 * k; this.ku[1] += .55 * k; this.ky[1] += (Math.random() - .5) * .5 * k; this.kr[1] += (Math.random() - .5) * 1.6 * k }
