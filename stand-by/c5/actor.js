@@ -1,6 +1,6 @@
 // Rigged soldier: analytic IK on the Rocketbox (Biped) skeleton. Actor space: +z forward, +y up, +x is the actor's LEFT.
-import * as T from './three.module.min.js';
-import { clone } from './jsm/utils/SkeletonUtils.js';
+import * as T from '../three.module.min.js';
+import { clone } from '../jsm/utils/SkeletonUtils.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), q0 = new T.Quaternion();
 const X = V(1,0,0), Y = V(0,1,0), Z = V(0,0,1);
 const basis = (a, b) => { const x = a.clone().normalize(), z = x.clone().cross(b).normalize(), y = z.clone().cross(x); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)) };

@@ -7,10 +7,10 @@ export async function unlock() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = on ? 1 : 0;
     const c = ctx.createDynamicsCompressor(); c.threshold.value = -8; c.ratio.value = 6; master.connect(c); c.connect(ctx.destination);
-    await Promise.all(N.map(async n => { if (raw[n]) try { buf[n] = await ctx.decodeAudioData(raw[n]) } catch (e) { console.warn(n, e) } }));
+    await Promise.race([Promise.all(N.map(async n => { if (raw[n]) try { buf[n] = await ctx.decodeAudioData(raw[n]) } catch (e) { console.warn(n, e) } })), new Promise(r => setTimeout(r, 5000))]);
     if (buf.wind) { windNode = ctx.createBufferSource(); windNode.buffer = buf.wind; windNode.loop = true; const g = ctx.createGain(); g.gain.value = .16; windNode.connect(g); g.connect(master); windNode.start() }
   }
-  if (ctx.state !== 'running') try { await ctx.resume() } catch (e) {}
+  if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 700))]); // sound must never hold up the game
 }
 export function play(n, { v = 1, rate = 1, pan = 0, delay = 0 } = {}) {
   if (!ctx || !buf[n]) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[n]; s.playbackRate.value = rate; g.gain.value = v; s.connect(g);
