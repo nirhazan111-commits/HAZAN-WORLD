@@ -25,13 +25,13 @@ export function makeMag(tx) {
   return g;
 }
 export function makePistol(tx) {
-  const g = new T.Group(), M = (color, roughness, metalness) => new T.MeshStandardMaterial({ color, roughness, metalness }), slideM = pbr(tx, 'metal', 0x5c6066, { roughness: .95 }), serr = pbr(tx, 'metal', 0x1c1d20), steel = pbr(tx, 'metal', 0xb4b9c0, { roughness: .8 }), poly = pbr(tx, 'poly', 0x34363a, { normalScale: new T.Vector2(.28, .28) }), dark = pbr(tx, 'poly', 0x24262a), lit = M(0xe8ece8, .5, 0);
+  const g = new T.Group(), M = (color, roughness, metalness) => new T.MeshStandardMaterial({ color, roughness, metalness }), slideM = pbr(tx, 'metal', 0x8b9097, { roughness: .9 }), serr = pbr(tx, 'metal', 0x1c1d20), steel = pbr(tx, 'metal', 0xb4b9c0, { roughness: .8 }), poly = pbr(tx, 'poly', 0x34363a, { normalScale: new T.Vector2(.28, .28) }), dark = pbr(tx, 'poly', 0x24262a), lit = M(0xe8ece8, .5, 0);
   const slide = new T.Group(), frame = new T.Group(); slide.name = 'slide'; frame.name = 'frame'; g.add(slide, frame);
   const put = (to, geo, m, x, y, z) => { const o = new T.Mesh(boxUV(geo), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; to.add(o); return o }, box = (to, m, w, h, d, x, y, z) => put(to, new T.BoxGeometry(w, h, d), m, x, y, z);
   const sec = new T.Shape(); [[-.0122, .061], [.0122, .061], [.0122, .0805], [.0085, .0858], [-.0085, .0858], [-.0122, .0805]].forEach((p, i) => i ? sec.lineTo(...p) : sec.moveTo(...p)); sec.closePath();
   put(slide, new T.ExtrudeGeometry(sec, { depth: .172, bevelEnabled: true, bevelSize: .0007, bevelThickness: .0012, bevelSegments: 2 }), slideM, 0, 0, -.029);
   for (let k = 0; k < 8; k++) box(slide, serr, .0264, .016, .0014, 0, .0712, -.024 + k * .0038); // rear serrations
-  box(slide, dark, .0225, .021, .001, 0, .0705, -.0305); box(slide, steel, .0135, .013, .034, -.0072, .0805, .073); box(slide, dark, .001, .006, .02, -.013, .072, .05); // back plate, ejection port, extractor
+  box(slide, slideM, .0225, .021, .001, 0, .0705, -.0305); box(slide, dark, .0112, .0182, .0006, 0, .0715, -.0311); box(slide, steel, .0096, .0168, .0006, 0, .0715, -.0314); for (let k = 0; k < 6; k++) box(slide, serr, .0096, .00065, .0005, 0, .0652 + k * .00252, -.0318); // ridged striker plate box(slide, steel, .0135, .013, .034, -.0072, .0805, .073); box(slide, dark, .001, .006, .02, -.013, .072, .05); // back plate, ejection port, extractor
   box(slide, dark, .004, .005, .007, 0, .0885, .134); box(slide, lit, .002, .002, .0004, 0, .0892, .1303);
   const cyl = (to, m, r, d, y, z) => { const c = new T.CylinderGeometry(r, r, d, 16); c.rotateX(Math.PI / 2); return put(to, c, m, 0, y, z) }; cyl(frame, steel, .0068, .17, .0745, .0605); cyl(slide, dark, .0046, .001, .0745, .1455); cyl(slide, dark, .0036, .003, .0655, .144);
   // frame: side profile (z along the barrel, y up), pushed out to the width of the grip
@@ -43,9 +43,18 @@ export function makePistol(tx) {
   // reflex sight, rides on the slide; the window centre is SIGHT above the frame
   const o = new T.Group(), k = pbr(tx, 'metal', 0x2a2c30), add = (geo, mt, y, z) => { const q = new T.Mesh(mt === k ? boxUV(geo) : geo, mt); q.position.set(0, y, z); q.castShadow = true; o.add(q); return q };
   const rr = (P, w, h, r) => { P.moveTo(-w + r, -h); P.lineTo(w - r, -h); P.quadraticCurveTo(w, -h, w, -h + r); P.lineTo(w, h - r); P.quadraticCurveTo(w, h, w - r, h); P.lineTo(-w + r, h); P.quadraticCurveTo(-w, h, -w, h - r); P.lineTo(-w, -h + r); P.quadraticCurveTo(-w, -h, -w + r, -h); return P };
-  const fr = rr(new T.Shape(), .0165, .0145, .005); fr.holes.push(rr(new T.Path(), .0138, .0118, .0035));
-  add(new T.ExtrudeGeometry(fr, { depth: .007, bevelEnabled: true, bevelSize: .0008, bevelThickness: .0008, bevelSegments: 1 }), k, SIGHT, .036); add(new T.BoxGeometry(.03, .009, .046), k, .0905, .022); add(new T.BoxGeometry(.004, .005, .012), k, .094, .012).position.x = .0165;
-  const gl = add(new T.PlaneGeometry(.0276, .0236), new T.MeshBasicMaterial({ color: 0x5f86a0, transparent: true, opacity: .1, side: T.DoubleSide, depthWrite: false }), SIGHT, .04); gl.castShadow = false;
+  // a thick hood, round at the top, on a deep body that steps out to a wider base
+  const hood = new T.Shape(); hood.moveTo(-.02, -.0158); hood.lineTo(.02, -.0158); hood.lineTo(.02, .0082); hood.quadraticCurveTo(.0196, .0172, .0098, .0176); hood.lineTo(-.0098, .0176); hood.quadraticCurveTo(-.0196, .0172, -.02, .0082); hood.closePath();
+  hood.holes.push(rr(new T.Path(), .015, .0118, .0044));
+  const bevel = (shape, depth) => new T.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: .0008, bevelThickness: .0009, bevelSegments: 2, curveSegments: 8 });
+  const edge = pbr(tx, 'metal', 0x44474d), black = M(0x0b0c0e, .7, .2), box2 = (mt, w, h, d, x, y, z) => { const q = add(mt === k ? new T.BoxGeometry(w, h, d) : new T.BoxGeometry(w, h, d), mt, y, z); q.position.x = x; return q };
+  add(bevel(hood, .011), k, SIGHT, .034);
+  const lip = rr(new T.Shape(), .0162, .013, .005); lip.holes.push(rr(new T.Path(), .015, .0118, .0044)); add(bevel(lip, .0004), black, SIGHT, .0327); // the shadowed inner lip
+  box2(k, .04, .0085, .024, 0, .0925, .029); box2(k, .0435, .0045, .046, 0, .0872, .022); // body and base plate
+  box2(edge, .024, .0012, .0012, 0, .0962, .0164); box2(black, .012, .0035, .001, 0, .0918, .0167); // ledge and emitter window
+  for (const x of [-1, 1]) { box2(edge, .0016, .0045, .009, x * .0207, .0925, .026); const c = new T.CylinderGeometry(.0017, .0017, .0014, 10); c.rotateZ(Math.PI / 2); add(c, edge, .0872, .008).position.x = x * .0222 } // side buttons and screws
+  box2(edge, .019, .001, .009, 0, SIGHT + .0182, .0395); // top screw plate
+  const gl = add(new T.PlaneGeometry(.03, .0236), new T.MeshBasicMaterial({ color: 0x5f86a0, transparent: true, opacity: .1, side: T.DoubleSide, depthWrite: false }), SIGHT, .04); gl.castShadow = false;
   const dot = add(new T.CircleGeometry(.0011, 16), new T.MeshBasicMaterial({ color: 0xff2418, side: T.DoubleSide, fog: false, toneMapped: false, depthWrite: false, transparent: true }), SIGHT, .0385); dot.castShadow = false; dot.renderOrder = 5;
   const halo = new T.Mesh(new T.CircleGeometry(.0022, 16), new T.MeshBasicMaterial({ color: 0xff2010, opacity: .3, transparent: true, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })); halo.renderOrder = 4; dot.add(halo);
   g.getObjectByName('slide').add(o); g.optic = o; g.dot = dot; return g;
@@ -164,7 +173,7 @@ export class Actor {
   // first person: only outer faces are drawn, so the camera can sit inside the head
   setFP(on) { if (this.isFP === on) return; this.isFP = on; this.body.traverse(o => { if (o.isMesh) { const m = o.material; m.side0 ??= m.side; m.side = on ? T.FrontSide : m.side0; m.shadowSide = T.DoubleSide; m.needsUpdate = true } }) }
   // reflex dot: where the bore line through the camera crosses the window
-  setDot(p) { const d = this.gun.dot; if (!p) { d.position.set(0, SIGHT, .0385); d.visible = true; return } this.g.updateMatrixWorld(true); const q = this.gun.optic.worldToLocal(p.clone()); d.position.set(q.x, q.y, .0385); d.visible = Math.abs(q.x) < .0132 && Math.abs(q.y - SIGHT) < .0112 }
+  setDot(p) { const d = this.gun.dot; if (!p) { d.position.set(0, SIGHT, .0385); d.visible = true; return } this.g.updateMatrixWorld(true); const q = this.gun.optic.worldToLocal(p.clone()); d.position.set(q.x, q.y, .0385); d.visible = Math.abs(q.x) < .0144 && Math.abs(q.y - SIGHT) < .0112 }
   // recoil, for the picture only: a jolt that is gone by the next shot, and springs for back, up, side and roll.
   // The first shot of a string hits hardest.
   fire() { const k = this.t - this.last > .35 ? 1.3 : .86; this.last = this.t; this.kick = 1; this.kb[1] += .3 * k; this.ku[1] += .55 * k; this.ky[1] += (Math.random() - .5) * .5 * k; this.kr[1] += (Math.random() - .5) * 1.6 * k }
