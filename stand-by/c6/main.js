@@ -4,34 +4,82 @@ import { STAGES } from './stages.js';
 import { World, V, height, cv } from './world.js';
 import { Actor, makePistol, makeHolster, makeMag, RACK_T } from './actor.js';
 import * as A from './audio.js';
+import * as G from './gyro.js';
+import { Post, LOOKS } from './post.js';
+import { FX } from './fx.js';
+import { Governor, Meter } from './perf.js';
 const $ = i => document.getElementById(i), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('standby.' + k)) ?? d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem('standby.' + k, JSON.stringify(v)) } catch (e) {} } };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), damp = (k, dt) => 1 - Math.exp(-k * dt);
 const PTS = { A: 5, C: 3, D: 1, S: 5, M: -10, NS: -10 }, COL = { A: '#3ddc62', S: '#3ddc62', C: '#f2cf3f', D: '#ff9a3c', M: '#ff5146', NS: '#ff5146' }, WORD = { A: 'Alpha', S: 'Steel', C: 'Charlie', D: 'Delta', M: 'Mike', NS: 'No-shoot' };
 const CLASSES = [['D', 0, 20], ['C', 40, 46], ['B', 60, 63], ['A', 75, 76], ['M', 85, 86], ['GM', 95, 95]];
-const R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping;
+const R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NeutralToneMapping;
 let dpr = Math.min(devicePixelRatio || 1, 2); const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, .05, 320);
 let W, H, world, me, ro, actors = {}, st = STAGES[0], state = 'load', run = null, rep = null, tNow = 0, who = store.get('who2', 's1'), aimMode = store.get('aim', 1), view = store.get('view', 1), fireSide = store.get('side', 0), sound = store.get('snd', true), best = store.get('best', {}); const AIM = ['Aim: manual', 'Aim: assist', 'Aim: auto'];
 
-// ---------- effects ----------
-const glowTex = cv(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,252,235,1)'); r.addColorStop(.3, 'rgba(255,205,110,.6)'); r.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128) });
-const smokeTex = cv(128, 128, g => { for (let i = 0; i < 26; i++) { const x = 64 + (Math.random() - .5) * 56, y = 64 + (Math.random() - .5) * 56, q = 14 + Math.random() * 18, r = g.createRadialGradient(x, y, 0, x, y, q); r.addColorStop(0, 'rgba(255,255,255,.13)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128) } });
-const flash = new T.Sprite(new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, fog: false })); flash.visible = false; const flashL = new T.PointLight(0xffc870, 0, 5); scene.add(flash, flashL);
-const puffs = Array.from({ length: 14 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false })); s.visible = false; s.life = 0; scene.add(s); return s }); let pi = 0;
-const puff = (p, size, col, life, vy = .5) => { const s = puffs[pi++ % puffs.length]; s.position.copy(p); s.material.color.set(col); s.material.rotation = Math.random() * 6; s.sz = size; s.life = s.max = life; s.vy = vy; s.visible = true };
-const cases = Array.from({ length: 12 }, () => { const m = new T.Mesh(new T.CylinderGeometry(.005, .005, .019, 8), new T.MeshStandardMaterial({ color: 0xd9a441, metalness: .9, roughness: .3 })); m.visible = false; m.v = V(0, 0, 0); m.life = 0; scene.add(m); return m }); let ci = 0;
-let flashT = 0; const boom = (a, quiet) => { a.kick = 1; a.slide = 1.4; const m = a.muzzle(), f = V(0, 0, 1).transformDirection(a.gun.matrixWorld), l = V(1, 0, 0).transformDirection(a.gun.matrixWorld); flash.position.copy(m).addScaledVector(f, .05); flash.scale.setScalar((.3 + Math.random() * .16) * (isFP() ? .42 : 1)); flash.material.rotation = Math.random() * 6; flash.visible = true; flashL.position.copy(m).addScaledVector(f, .3); flashL.intensity = 2.2; flashT = .05; puff(m.addScaledVector(f, .12), isFP() ? .07 : .22, 0xb9bcc0, .55); const c = cases[ci++ % 12]; c.position.copy(a.gun.localToWorld(V(-.02, .07, .03))); c.v.copy(l).multiplyScalar(-1.7 - Math.random()).add(V(0, 1.9 + Math.random() * .6, 0)).addScaledVector(f, -.4); c.life = 1.6; c.visible = true; A.play('shot' + (Math.random() * 3 | 0), { v: quiet ? .55 : 1, rate: .96 + Math.random() * .08 }); A.play('casing', { v: .16, delay: .5, pan: .3 }) };
-const fx = dt => { magFx(dt); if ((flashT -= dt) <= 0) { flash.visible = false; flashL.intensity = 0 } for (const s of puffs) if (s.life > 0) { s.life -= dt; const k = 1 - s.life / s.max; s.scale.setScalar(s.sz * (1 + k * 2.2)); s.position.y += s.vy * dt; s.material.opacity = (1 - k) * .75; if (s.life <= 0) s.visible = false } for (const c of cases) if (c.life > 0) { c.life -= dt; c.v.y -= 9.8 * dt; c.position.addScaledVector(c.v, dt); c.rotation.x += dt * 25; c.rotation.z += dt * 14; if (c.position.y < .03) { c.position.y = .03; c.v.multiplyScalar(.35); c.v.y = Math.abs(c.v.y) } if (c.life <= 0) c.visible = false } };
+// ---------- gyro settings ----------
+let gyro = store.get('gyro', false), gsens = clamp(+store.get('gsens', 1) || 1, .2, 4);
+function gyroUi(note) { $('gon').textContent = gyro ? 'On' : 'Off'; $('gon').setAttribute('aria-pressed', gyro); $('gs').value = gsens; $('gsv').textContent = gsens.toFixed(1) + '×'; $('gnote').textContent = note || '' }
+const gyroStart = async () => gyro && G.start(); // from a tap, before anything else is awaited
+async function gyroSet(v) { gyro = v; let note = ''; if (v && !await G.start()) { gyro = false; note = 'The phone did not allow motion sensors.' } if (!gyro) G.stop(); store.set('gyro', gyro); gyroUi(note); if (gyro) setTimeout(() => { if (gyro && !G.turn.seen) gyroUi('No movement from the sensor yet. Turn the phone, or check that it has a gyroscope.') }, 1500) }
+$('gyr').onclick = () => { gyroUi(); $('gyro').hidden = false; gyroStart() }; $('gok').onclick = () => { $('gyro').hidden = true };
+$('gon').onclick = () => gyroSet(!gyro); $('gs').oninput = () => { gsens = +$('gs').value; store.set('gsens', gsens); gyroUi() };
+gyroUi(); if (gyro && !window.DeviceOrientationEvent?.requestPermission) G.start();
 
+// ---------- picture settings ----------
+const QUALITY = ['Low', 'Medium', 'High', 'Ultra'];
+let quality = clamp(store.get('quality', 2) | 0, 0, 3), lookI = clamp(store.get('look', 1) | 0, 0, LOOKS.length - 1), calm = store.get('calm', false), post, sfx;
+function picUi() { $('gq').textContent = 'Graphics: ' + QUALITY[quality]; $('glook').textContent = 'Colors: ' + LOOKS[lookI][0]; $('gcalm').textContent = calm ? 'Camera shake: reduced' : 'Camera shake: full'; $('gcalm').setAttribute('aria-pressed', calm) }
+function applyQuality() {
+  post.setQuality(quality); sfx.setSoft(quality > 1); sfx.amount = [.4, .7, 1, 1][quality]; sfx.useDisc = quality < 2;
+  R.shadowMap.enabled = quality > 0; if (world) { world.sun.castShadow = quality > 0; const s = world.sun.shadow, n = [1024, 1024, 2048, 4096][quality]; if (s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null } }
+  scene.traverse(o => { if (o.material) for (const x of [].concat(o.material)) x.needsUpdate = true });
+}
+const picSet = () => { store.set('quality', quality); store.set('look', lookI); store.set('calm', calm); picUi() };
+$('gq').onclick = () => { quality = (quality + 1) % 4; picSet(); applyQuality() }; $('glook').onclick = () => { lookI = (lookI + 1) % LOOKS.length; picSet(); post.look(lookI) }; $('gcalm').onclick = () => { calm = !calm; picSet() }; picUi();
+
+const meter = new Meter(R); let stats = store.get('stats', false);
+const statsUi = () => { $('gstat').textContent = stats ? 'Meter: on' : 'Meter: off'; meter.show(stats) }; $('gstat').onclick = () => { stats = !stats; store.set('stats', stats); statsUi() }; statsUi();
+
+// ---------- effects ----------
+const cases = Array.from({ length: 12 }, () => { const m = new T.Mesh(new T.CylinderGeometry(.005, .005, .019, 8), new T.MeshStandardMaterial({ color: 0xc9a24a, metalness: .9, roughness: .3 })); m.visible = false; m.v = V(0, 0, 0); m.life = 0; scene.add(m); return m }); let ci = 0, punch = 0;
+// what is seen and heard at the gun. end is where the bullet went
+const boom = (a, quiet, end) => {
+  a.fire(); a.slide = 1.4; const m = a.muzzle(), f = V(0, 0, 1).transformDirection(a.gun.matrixWorld), l = V(1, 0, 0).transformDirection(a.gun.matrixWorld), port = a.gun.localToWorld(V(-.02, .07, .03));
+  sfx.shot(m, f, end || m.clone().addScaledVector(f, 30), cam.position, isFP(), port, l.clone().negate()); punch = 1;
+  const c = cases[ci++ % 12]; c.position.copy(port); c.v.copy(l).multiplyScalar(-.9 - Math.random() * .5).add(V(0, .9 + Math.random() * .5, 0)).addScaledVector(f, -.3); c.life = 1.6; c.visible = true;
+  A.shot(quiet ? .55 : 1); A.play('casing', { v: .16, delay: .45, pan: .3 });
+};
+const fx = dt => {
+  if (me) me.calm = calm;
+  magFx(dt); punch *= Math.exp(-18 * dt); sfx.update(dt, cam, me && run && state === 'run' && run.mode === 'aim' ? () => me.muzzle() : null);
+  for (const c of cases) if (c.life > 0) { c.life -= dt; c.v.y -= 9.8 * dt; c.position.addScaledVector(c.v, dt); c.rotation.x += dt * 25; c.rotation.z += dt * 14; if (c.position.y < .03) { c.position.y = .03; c.v.multiplyScalar(.35); c.v.y = Math.abs(c.v.y) } if (c.life <= 0) c.visible = false }
+};
+// where the bullet visibly lands, and on what. The score was already decided by trace().
+function struck(h, o, end, stop) {
+  const dir = end.clone().sub(o).normalize();
+  if (stop) { const n = V(-(stop.w[3] - stop.w[1]), 0, stop.w[2] - stop.w[0]).normalize(); if (n.dot(dir) > 0) n.negate(); return { mat: 'wood', p: stop.p, n } }
+  if (h) { const n = V(0, 0, 1).transformDirection(h.t.sw.matrixWorld); if (n.dot(dir) > 0) n.negate(); return { mat: h.zone === 'S' ? 'metal' : h.zone === 'HC' ? 'wood' : 'soft', p: end, n, target: true } }
+  if (end.y > height(end.x, end.z) + .05) return null; // flew off
+  let lo = Math.max(0, o.distanceTo(end) - .4), hi = o.distanceTo(end); for (let i = 0; i < 8; i++) { const md = (lo + hi) / 2, q = o.clone().addScaledVector(dir, md); if (q.y < height(q.x, q.z)) hi = md; else lo = md }
+  const p = o.clone().addScaledVector(dir, hi), su = world.surface(p.x, p.z); p.y = height(p.x, p.z); return { mat: su.mat, p, n: su.normal };
+}
+const wallHit = (a, b) => { let best = null, bt = 2; for (const w of st.walls) { const t = seg(a, b, [w[0], w[1]], [w[2], w[3]]); if (t > 0 && t < bt && a.y + (b.y - a.y) * t < 1.95) { bt = t; best = w } } return best && { w: best, p: a.clone().lerp(b, bt) } };
 // ---------- loading ----------
-const PT = {}, PB = ['metal', 'poly', 'leather'].flatMap(k => ['_c', '_r', '_n'].map(e => k + e)); const lp = { n: 0, all: 22 }, tick = x => { lp.n++; $('lp').style.width = Math.min(100, lp.n / lp.all * 100) + '%'; return x };
+const PT = {}, PB = ['metal', 'poly', 'leather'].flatMap(k => ['_c', '_r', '_n'].map(e => k + e)); const lp = { n: 0, all: 24 }, tick = x => { lp.n++; $('lp').style.width = Math.min(100, lp.n / lp.all * 100) + '%'; return x };
 async function load() {
   const TL = new T.TextureLoader(), tx = (u, srgb = 1) => TL.loadAsync('t/' + u).then(t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; return tick(t) }), GL = new GLTFLoader(), model = async n => { const { glb } = await (await fetch(`m/${n}.json`)).json(), s = atob(glb), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return GL.parseAsync(b.buffer, '') }, js = u => fetch('m/' + u).then(r => r.json()).then(tick);
-  const [g, d, gn, dn, grass, rock, trees, s1, s2, s3, props, , ...pb] = await Promise.all([tx('g.jpg'), tx('d.jpg'), tx('gn.jpg', 0), tx('dn.jpg', 0), tx('grass.webp'), tx('rock.jpg'), tx('trees.webp'), model('s1').then(tick), model('s2').then(tick), model('s3').then(tick), js('props.json'), A.preload().then(tick), ...PB.map(k => tx(k + '.jpg', k.endsWith('_c')))]);
-  PB.forEach((k, i) => PT[k] = pb[i]); mags.push(...Array.from({ length: 4 }, () => { const m = makeMag(PT); m.visible = false; m.v = V(0, 0, 0); scene.add(m); return m })); rock.flipY = false; rock.needsUpdate = true; world = new World(R, scene, { g, d, gn, dn, grass, rock, trees }, props); const mk = (s, gun, h) => { const a = new Actor(s, gun && makePistol(PT), h && makeHolster(PT), PT); a.g.visible = false; scene.add(a.g); return a };
+  const [g, d, gn, dn, grass, rock, trees, wood, woodN, s1, s2, s3, props, , ...pb] = await Promise.all([tx('g.jpg'), tx('d.jpg'), tx('gn.jpg', 0), tx('dn.jpg', 0), tx('grass.webp'), tx('rock.jpg'), tx('trees.webp'), tx('wood.jpg'), tx('wood_n.jpg', 0), model('s1').then(tick), model('s2').then(tick), model('s3').then(tick), js('props.json'), A.preload().then(tick), ...PB.map(k => tx(k + '.jpg', k.endsWith('_c')))]);
+  PB.forEach((k, i) => PT[k] = pb[i]); mags.push(...Array.from({ length: 4 }, () => { const m = makeMag(PT); m.visible = false; m.v = V(0, 0, 0); scene.add(m); return m })); rock.flipY = false; rock.needsUpdate = true; world = new World(R, scene, { g, d, gn, dn, grass, rock, trees, wood, woodN }, props); post = new Post(R); post.look(lookI); sfx = new FX(scene, height); const mk = (s, gun, h) => { const a = new Actor(s, gun && makePistol(PT), h && makeHolster(PT), PT); a.g.visible = false; scene.add(a.g); return a };
   actors = { s1: mk(s1, 1, 1), s2: mk(s2, 1), s3: mk(s3, 1), r2: mk(s2), r3: mk(s3) }; for (const a of [actors.r2, actors.r3]) { const t = new T.Mesh(new T.BoxGeometry(.07, .12, .03), new T.MeshStandardMaterial({ color: 0xe5b321, roughness: .5 })); t.position.set(-.13, 1.38, .46); t.castShadow = true; a.g.add(t) }
-  resize(); setStage(st); pick(who); tick(); $('load').remove(); toMenu(); requestAnimationFrame(loop);
+  resize(); applyQuality(); setStage(st); pick(who); warm(); tick(); $('load').remove(); toMenu(); requestAnimationFrame(loop);
 }
 function setStage(s) { st = s; world.build(s); buildMark() }
+// draw every effect once behind the loading screen, so the first shot does not stutter
+function warm() {
+  const p = V(3, 1, -6), n = V(0, 1, 0); cam.position.set(3, 1.6, -1); cam.lookAt(p);
+  sfx.shot(p, V(0, 0, -1), V(3, 1, -20), cam.position, false, p, V(1, 0, 0)); for (const k of ['soil', 'metal', 'water', 'wood']) sfx.impact(k, p, n, 3);
+  sfx.update(.02, cam); post.render(scene, cam, { sun: world.sun, exposure: world.exposure, time: 0, lamps: sfx.lamps, smokeScene: sfx.smokeScene, onDepth: (t, w, h) => sfx.depth(t, w, h) }); sfx.clear();
+}
 function pick(w) { who = w; store.set('who2', w); for (const k in actors) actors[k].g.visible = false; me = actors[w]; ro = actors[w === 's2' ? 'r3' : 'r2']; me.g.visible = true; ro.g.visible = state !== 'menu' && state !== 'load'; document.querySelectorAll('#who button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)) }
 // K: size of every control, 1 on a large phone and down to .62 on a small one
 let SL = 0, K = 1; const nx = () => 98 * K + SL;
@@ -44,16 +92,16 @@ function toMenu() { state = 'menu'; setFov(58); for (const k in actors) actors[k
 function cards() { $('cards').innerHTML = STAGES.map((s, i) => `<button data-i="${i}" aria-pressed="${s === st}"><b>${s.name}</b><span>${s.blurb}</span><em>${best[s.id] ? `Best ${best[s.id].hf.toFixed(2)} HF, class ${best[s.id].cls}` : 'Not shot yet'}</em></button>`).join('') }
 $('cards').onclick = e => { const b = e.target.closest('button'); if (!b) return; setStage(STAGES[b.dataset.i]); [...$('cards').children].forEach(c => c.setAttribute('aria-pressed', c === b)); b.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }) };
 $('who').onclick = e => { const w = e.target.dataset.w; if (w) pick(w) }; $('aim').onclick = () => { aimMode = (aimMode + 1) % 3; store.set('aim', aimMode); $('aim').textContent = AIM[aimMode] }; $('vw').onclick = $('eye').onclick = () => setView(1 - view); $('hlp').onclick = () => { $('help').hidden = false; $('ok').onclick = () => { $('help').hidden = true } }; $('snd').onclick = () => { sound = !sound; store.set('snd', sound); A.setOn(sound); $('snd').textContent = sound ? 'Sound on' : 'Sound off' }; A.setOn(sound);
-$('go').onclick = async () => { await A.unlock(); if (!store.get('help', false)) { $('help').hidden = false; $('ok').onclick = () => { store.set('help', true); $('help').hidden = true; begin() } } else begin() };
-$('again').onclick = async () => { await A.unlock(); begin(false) }; $('back').onclick = () => toMenu(); $('quit').onclick = () => toMenu(); $('fin').onclick = () => run && state === 'run' && finish();
+$('go').onclick = async () => { gyroStart(); await A.unlock(); if (!store.get('help', false)) { $('help').hidden = false; $('ok').onclick = () => { store.set('help', true); $('help').hidden = true; begin() } } else begin() };
+$('again').onclick = async () => { gyroStart(); await A.unlock(); begin(false) }; $('back').onclick = () => toMenu(); $('quit').onclick = () => toMenu(); $('fin').onclick = () => run && state === 'run' && finish();
 
 // ---------- the run ----------
 function begin(full = true) {
   for (const m of mags) m.visible = m.fly = false; clearFx(); world.clear(); state = 'pre'; const [x, z, yaw] = st.start, mag = st.mag || 17; const first = world.targets[0]; const yw = Math.atan2(first.x - x, first.z - z);
-  ro.g.visible = true; run = { t: 0, clock: 0, x, z, yaw: st.id === 'triple' || st.id === 'compound' ? Math.PI : yw, pitch: -.02, vx: 0, vz: 0, mag, cap: mag, mode: 'stand', k: 0, frames: [], shots: [], draw: null, reload: null, reloads: [], swingAt: null, kp: 0, ky: 0, seq: 0, beep: 0, cool: 0, stand: 0, roll: 0 };
+  ro.g.visible = true; run = { t: 0, clock: 0, x, z, yaw: st.id === 'triple' || st.id === 'compound' ? Math.PI : yw, pitch: -.02, vx: 0, vz: 0, mag, cap: mag, mode: 'stand', k: 0, frames: [], shots: [], draw: null, reload: null, reloads: [], swingAt: null, kp: 0, ky: 0, seq: 0, beep: 0, next: 0, stand: 0, roll: 0 };
   me.L.p.set(.31, .84, .06); me.R.p.set(-.31, .84, .06); stick.x = stick.y = 0; $('hud').classList.remove('q'); show('hud'); layout(); $('fin').hidden = true; $('hit').textContent = ''; ui(); tmr('big', '0.00', ['READY']); say('MAKE READY', 'v_makeready');
   const q = full ? 3.3 : 0; if (full) { run.rdy = true; run.mode = 'draw' }
-  run.script = [[1.9 + q, () => say('ARE YOU READY?', 'v_ready')], [3.7 + q, () => { say('STAND BY', 'v_standby'); tmr('big wait', '- - -', ['STAND BY']) }], [5 + q + Math.random() * 1.8, () => { A.play('beep', { v: 1 }); tmr('beep', '0.00', ['GO']); setTimeout(() => $('tmr').classList.remove('beep'), 550); $('cap').textContent = ''; state = 'run'; run.t = 0; run.mode = 'draw'; run.k = 0 }]]; me.onStep = s => A.play('step' + (Math.random() * 4 | 0), { v: .1 + s * .05, rate: .9 + Math.random() * .2 });
+  run.script = [[1.9 + q, () => say('ARE YOU READY?', 'v_ready')], [3.7 + q, () => { say('STAND BY', 'v_standby'); tmr('big wait', '- - -', ['STAND BY']) }], [5 + q + Math.random() * 1.8, () => { A.play('beep', { v: 1 }); tmr('beep', '0.00', ['GO']); setTimeout(() => $('tmr').classList.remove('beep'), 550); $('cap').textContent = ''; state = 'run'; run.t = 0; run.t0 = window.__manual ? null : performance.now() - behind * 1000; run.mode = 'draw'; run.k = 0 }]]; me.onStep = s => A.play('step' + (Math.random() * 4 | 0), { v: .1 + s * .05, rate: .9 + Math.random() * .2 });
 }
 // the shot timer: beeps at a random moment, then logs every shot
 const tmr = (cls, big, small = []) => { $('tmr').className = cls; $('tb').textContent = big; $('ts').innerHTML = small.map(x => `<span>${x}</span>`).join('') };
@@ -68,15 +116,22 @@ function trace(o, dir) { let h = null; for (const t of world.targets) { if (t.st
 const camDir = () => { const y = run.yaw + run.ky, p = run.pitch + run.kp, c = Math.cos(p); return V(Math.sin(y) * c, Math.sin(p), Math.cos(y) * c) };
 const setFov = v => { if (cam.fov !== v) { cam.fov = v; cam.updateProjectionMatrix() } };
 const isFP = () => !!run && view === 1 && (state === 'pre' || state === 'run');
+const lift = k => { if ((cam.view?.enabled ? cam.view.offsetY / cam.view.fullHeight : 0) === k) return; if (k) cam.setViewOffset(W, H, 0, H * k, W, H); else cam.clearViewOffset() };
 function setView(v) { view = v; store.set('view', v); $('vw').textContent = v ? 'View: 1st person' : 'View: 3rd person' }
-function playCam() { if (isFP()) { const p = me.fp, c = Math.cos(run.yaw), s = Math.sin(run.yaw), d = camDir(); setFov((W > H ? 52 : 62) + (W > H ? 8 : 16) * me.rl * me.rl * (3 - 2 * me.rl)); cam.position.set(run.x + p.x * c + p.z * s, p.y, run.z - p.x * s + p.z * c); cam.up.set(0, 1, 0); cam.lookAt(cam.position.clone().add(d)); me.setDot(cam.position); return } setFov(58); me.setDot(null);  const f = V(Math.sin(run.yaw), 0, Math.cos(run.yaw)), r = V(-f.z, 0, f.x), d = camDir(); cam.position.set(run.x, 1.86, run.z).addScaledVector(r, .37).addScaledVector(d, -1.78); cam.up.set(0, 1, 0); cam.lookAt(cam.position.clone().add(d)) }
-function shoot() {
-  if (state !== 'run' || run.cool > 0) return; if (run.mode === 'low') { run.mode = 'aim'; run.lowT = 0; if (run.up < .75) return void (run.want = .12) } if (run.mode !== 'aim') { if (run.mode === 'draw') run.want = .5; return } if (run.mag < 1) { A.play('click', { v: .6 }); return reload() }
-  run.mag--; run.cool = .085; const sp = Math.hypot(run.vx, run.vz), sig = .0012 + sp * .0021 + Math.abs(run.kp) * .12, d = camDir(); d.x += (Math.random() - .5) * 2 * sig; d.y += (Math.random() - .5) * 2 * sig; d.z += (Math.random() - .5) * 2 * sig; d.normalize();
-  const a = trace(cam.position, d), o = eye(), dir = a.end.clone().sub(o).normalize(); let { h, end } = trace(o, dir), zone = 'M', i = -1; if (blocked(o, end)) { h = null; const w = end.clone(); end = o.clone().lerp(w, .3); puff(end, .16, 0x9a7b55, .4); A.play('paper', { v: .5 }) }
+function playCam() { if (isFP()) { const p = me.fp, c = Math.cos(run.yaw), s = Math.sin(run.yaw), d = camDir(); setFov((W > H ? 52 : 62) + (W > H ? 8 : 16) * me.rl * me.rl * (3 - 2 * me.rl) + (calm ? 0 : punch * .35)); cam.position.set(run.x + p.x * c + p.z * s, p.y, run.z - p.x * s + p.z * c); cam.up.set(0, 1, 0); cam.lookAt(cam.position.clone().add(d)); lift(W > H ? .11 : .06); me.setDot(cam.position, d); return } lift(0); setFov(58); me.setDot(null);  const f = V(Math.sin(run.yaw), 0, Math.cos(run.yaw)), r = V(-f.z, 0, f.x), d = camDir(); cam.position.set(run.x, 1.86, run.z).addScaledVector(r, .37).addScaledVector(d, -1.78); cam.up.set(0, 1, 0); cam.lookAt(cam.position.clone().add(d)) }
+// The shot timer reads the phone's own monotonic clock, so slow frames never give anyone a better time.
+// behind: how far the simulation step being computed lies before the present.
+let behind = 0;
+const clockAt = at => Math.max(run.t, (at - run.t0) / 1000);
+function shoot(at) {
+  if (state !== 'run') return; if (run.t0 != null) run.t = clockAt(at ?? performance.now() - behind * 1000); if (run.t < run.next) return; if (run.mode === 'low') { run.mode = 'aim'; run.lowT = 0; if (run.up < .75) return void (run.want = .12) } if (run.mode !== 'aim') { if (run.mode === 'draw') run.want = .5; return } if (run.mag < 1) { A.play('click', { v: .6 }); return reload() }
+  run.mag--; run.next = run.t + .085; const sp = Math.hypot(run.vx, run.vz), sig = .0012 + sp * .0021 + Math.abs(run.kp) * .12, d = camDir(); d.x += (Math.random() - .5) * 2 * sig; d.y += (Math.random() - .5) * 2 * sig; d.z += (Math.random() - .5) * 2 * sig; d.normalize();
+  const a = trace(cam.position, d), o = eye(), dir = a.end.clone().sub(o).normalize(); let { h, end } = trace(o, dir), zone = 'M', i = -1; const stop = blocked(o, end) ? wallHit(o, end) : null; if (stop) { h = null; const w = end.clone(); end = o.clone().lerp(w, .3) }
   else if (h) { i = h.t.i; zone = h.zone; if (zone === 'HC') { zone = 'M'; world.hole(h, run.t); A.play('paper', { v: .4 }) } else if (zone === 'S') { h.t.hitAt = run.t; world.hole(h, run.t); A.play('steel', { v: .75, delay: h.d / 340, pan: Math.sin(Math.atan2(h.t.x - run.x, h.t.z - run.z) - run.yaw) * -1, rate: .94 + Math.random() * .12 }); if (h.t.type === 'popper' && world.targets.some(t => t.swing) && run.swingAt == null) run.swingAt = run.t + .35 } else { world.hole(h, run.t); A.play('paper', { v: .5, delay: h.d / 340 }) } }
-  else { puff(end, .5, 0x8a6e52, .8, .9); A.play('dirt', { v: .3, delay: .04 }) }
-  const L = run.shots, prev = L[L.length - 1]; L.push({ t: run.t, i, zone, from: V(run.x, 1.5, run.z), end, split: prev ? run.t - prev.t : run.t, kind: !prev ? 'draw' : prev.i === i || i < 0 ? 'split' : 'transition' }); tmrShot(); boom(me); run.kp += .021 + Math.random() * .009; run.ky += (Math.random() - .5) * .014; try { navigator.vibrate?.(12) } catch (e) {}
+  
+  const hit = struck(h, o, end, stop);
+  const L = run.shots, prev = L[L.length - 1]; L.push({ t: run.t, i, zone, from: V(run.x, 1.5, run.z), end, split: prev ? run.t - prev.t : run.t, kind: !prev ? 'draw' : prev.i === i || i < 0 ? 'split' : 'transition' }); tmrShot(); boom(me, false, hit ? hit.p : end);
+  if (hit) { const far = hit.p.distanceTo(cam.position); sfx.impact(hit.mat, hit.p, hit.n, far); if (hit.target) sfx.ring(hit.p.clone().addScaledVector(hit.n, .02), hit.n, zone === 'A' || zone === 'S' ? 0xffe08a : 0xffc890, zone === 'A' ? .34 : .2); else { A.hit(hit.mat, far / 343); if ((hit.mat === 'stone') && Math.random() < .13) A.ricochet(far / 343) } if (hit.mat === 'metal' && Math.random() < .13) A.ricochet(far / 343) } run.kp += .021 + Math.random() * .009; run.ky += (Math.random() - .5) * .014; try { navigator.vibrate?.(12) } catch (e) {}
   $('hit').textContent = zone === 'S' ? 'Hit' : zone === 'NS' ? 'No-shoot' : zone === 'M' ? 'Miss' : zone; $('hit').style.color = COL[zone]; run.hitT = .5; if (L.length > 1) $('fin').hidden = false; if (world.targets.every(done)) run.end = .45; else if (run.mag === 0) run.auto = .25; ui();
 }
 // empty magazines fall and stay on the ground
@@ -90,10 +145,10 @@ function finish() {
   run.script = [[.8, () => say("IF YOU'RE FINISHED, UNLOAD, SHOW CLEAR", 'v_finished')], [2.6, () => { run.mode = 'show'; run.k = 0; A.play('magout', { v: .7, delay: .2 }) }], [3.9, () => A.play('rack', { v: .9 })], [4.13, () => { run.lock = 1; run.nomag = true }], [4.9, () => say('IF CLEAR, HAMMER DOWN, HOLSTER', 'v_clear')], [6.1, () => { run.lock = 0; A.play('rack', { v: .5 }) }], [6.6, () => A.play('click', { v: .8 })], [6.9, () => { run.mode = 'holster'; run.k = 0; A.play('holster', { v: .7, delay: .35 }) }], [7.7, () => say('RANGE IS CLEAR', 'v_rangeclear')], [9.1, () => results()]]; ui();
 }
 function step(dt) {
-  run.clock += dt; while (run.script?.length && run.clock >= run.script[0][0]) run.script.shift()[1](); if (state !== 'pre' && state !== 'run' && state !== 'clear') return; const live = state === 'run'; if (live) run.t += dt;
-  run.cool -= dt; run.kp *= Math.exp(-9 * dt); run.ky *= Math.exp(-9 * dt);
+  run.clock += dt; while (run.script?.length && run.clock >= run.script[0][0]) run.script.shift()[1](); if (state !== 'pre' && state !== 'run' && state !== 'clear') return; const live = state === 'run'; if (live) run.t = run.t0 != null ? clockAt(performance.now() - behind * 1000) : run.t + dt;
+  run.kp *= Math.exp(-9 * dt); run.ky *= Math.exp(-9 * dt);
   // aim
-  const o = eye(); if (state !== 'clear') { let fr = 1; const tg = target; if (aimMode && tg) fr = .7; const sens = .0036 * (W > H ? 1 : 1.12); run.yaw -= look.x * sens * fr; run.pitch = clamp(run.pitch - look.y * sens * fr, -.55, .5); if (aimMode && live) assist(dt, Math.hypot(look.x, look.y)) } look.x = look.y = 0;
+  const o = eye(); if (state !== 'clear') { let fr = 1; const tg = target; if (aimMode && tg) fr = .7; const sens = .0036 * (W > H ? 1 : 1.12); run.yaw -= look.x * sens * fr; run.pitch = clamp(run.pitch - look.y * sens * fr, -.55, .5); const gy = gyro ? G.turn.yaw * gsens : 0, gp = gyro ? G.turn.pitch * gsens : 0, gm = Math.hypot(gy, gp); run.yaw += gy * fr; run.pitch = clamp(run.pitch + gp * fr, -.55, .5); if (aimMode && live) assist(dt, Math.hypot(look.x, look.y) + (gm > .004 ? gm / .0036 : 0)) /* a steady hand is not "moving" */ } look.x = look.y = 0; G.clear();
   // move
   let ix = stick.x + (key.d ? 1 : 0) - (key.a ? 1 : 0), iy = stick.y + (key.w ? 1 : 0) - (key.s ? 1 : 0), m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; m = 1 } const fx_ = Math.sin(run.yaw), fz = Math.cos(run.yaw), top = live ? (run.mode === 'aim' && run.fireT > 0 ? 3 : 4.7) : 0; const tx = (fx_ * iy - fz * ix) * top, tz = (fz * iy + fx_ * ix) * top, k = damp(m > .05 ? 7 : 11, dt); run.vx += (tx - run.vx) * k; run.vz += (tz - run.vz) * k; run.fireT = (run.fireT || 0) - dt; slideMove(run.vx * dt, run.vz * dt, dt); const sp = Math.hypot(run.vx, run.vz);
   // modes
@@ -115,7 +170,7 @@ function slideMove(dx, dz, dt) { const edge = (x, z) => { let b = null, bd = 9; 
 let rp = { x: 0, z: 0, yaw: 0, vx: 0, vz: 0 }; function roUpdate(dt, s, snap) { const f = V(Math.sin(s.yaw), 0, Math.cos(s.yaw)), wx = s.x + 1.15 * (st.ro || -1), wz = s.z + 2.5; if (snap || Math.hypot(wx - rp.x, wz - rp.z) > 6) { rp.x = wx; rp.z = wz } const k = damp(3, dt), nx = rp.x + (wx - rp.x) * k, nz = rp.z + (wz - rp.z) * k; if (dt > 0) { rp.vx = (nx - rp.x) / dt; rp.vz = (nz - rp.z) / dt } rp.x = nx; rp.z = nz; ro.update(dt, { x: rp.x, z: rp.z, yaw: Math.atan2(s.x - rp.x, s.z - rp.z), pitch: 0, vx: rp.vx, vz: rp.vz, mode: 'timer', k: 0 }) }
 
 // ---------- scoring and replay ----------
-const lines = new T.Group(); scene.add(lines); let path = null, mark = null; const clearFx = () => { lines.clear(); if (path) { scene.remove(path); path.geometry.dispose(); path = null } labels.forEach(l => l.el.remove()); labels = []; rep = null; if (mark) mark.visible = false }; let labels = [];
+const lines = new T.Group(); scene.add(lines); let path = null, mark = null; const clearFx = () => { sfx?.clear(); for (const c of cases) { c.life = 0; c.visible = false } punch = 0; lines.clear(); if (path) { scene.remove(path); path.geometry.dispose(); path = null } labels.forEach(l => l.el.remove()); labels = []; rep = null; if (mark) mark.visible = false }; let labels = [];
 function buildMark() { mark = null }
 function results() {
   state = 'replay'; const T_ = run.time || .01; let pts = 0, cnt = { A: 0, C: 0, D: 0, S: 0, M: 0, NS: 0 }; for (const t of world.targets) { const z = run.shots.filter(s => s.i === t.i && 'ACDS'.includes(s.zone)).map(s => s.zone).sort((a, b) => PTS[b] - PTS[a]).slice(0, t.need); z.forEach(a => { pts += PTS[a]; cnt[a]++ }); cnt.M += t.need - z.length } cnt.NS = run.shots.filter(s => s.zone === 'NS').length; pts = Math.max(0, pts - 10 * cnt.M - 10 * cnt.NS); const hf = pts / T_, pc = Math.min(100, hf / st.hhf * 100); let cls = CLASSES[0]; for (const c of CLASSES) if (pc >= c[1]) cls = c;
@@ -146,15 +201,15 @@ function mapCam() { if (rep.mc && rep.mc.w === W && rep.mc.h === vh) return rep.
 // ---------- input ----------
 const stick = { x: 0, y: 0, id: null, bx: 0, by: 0 }, look = { x: 0, y: 0, id: null, lx: 0, ly: 0 }, key = {};
 const home = () => { const y = H - 118 * K, x = nx(); stick.bx = x; stick.by = y; knob(x, y) }, knob = (x, y) => { $('base').style.transform = `translate(${stick.bx}px,${stick.by}px)`; $('knob').style.transform = `translate(${x}px,${y}px)` };
-$('touch').addEventListener('pointerdown', e => { if (state === 'clear' && run.clock > 1) { results(); return } if (state !== 'run' && state !== 'pre') return; e.preventDefault(); if (e.pointerType === 'mouse') { if (e.button === 0) { fire(); look.id = e.pointerId; look.lx = e.clientX; look.ly = e.clientY } return } if (stick.id === null && Math.hypot(e.clientX - nx(), e.clientY - (H - 118 * K)) < 104 * K) { stick.id = e.pointerId; stick.bx = clamp(e.clientX, 72 * K + SL, 130 * K + SL); stick.by = clamp(e.clientY, H - 150 * K, H - 80 * K); stickMove(e) } else if (look.id === null) grab(e) });
+$('touch').addEventListener('pointerdown', e => { if (state === 'clear' && run.clock > 1) { results(); return } if (state !== 'run' && state !== 'pre') return; e.preventDefault(); if (e.pointerType === 'mouse') { if (e.button === 0) { fire(e); look.id = e.pointerId; look.lx = e.clientX; look.ly = e.clientY } return } if (stick.id === null && Math.hypot(e.clientX - nx(), e.clientY - (H - 118 * K)) < 104 * K) { stick.id = e.pointerId; stick.bx = clamp(e.clientX, 72 * K + SL, 130 * K + SL); stick.by = clamp(e.clientY, H - 150 * K, H - 80 * K); stickMove(e) } else if (look.id === null) grab(e) });
 // aiming finger: it never touches the stick. With the fire button on the left, a quick tap while moving also fires
 const grab = e => { look.id = e.pointerId; look.lx = look.x0 = e.clientX; look.ly = look.y0 = e.clientY; look.t0 = e.timeStamp; look.tap = e.target === $('touch') };
 const stickMove = e => { let x = e.clientX - stick.bx, y = e.clientY - stick.by; const l = Math.hypot(x, y), m = 58 * K; if (l > m) { x *= m / l; y *= m / l } stick.x = x / m; stick.y = -y / m; if (Math.hypot(stick.x, stick.y) < .12) stick.x = stick.y = 0; knob(stick.bx + x, stick.by + y) };
 addEventListener('pointermove', e => { if (e.pointerId === stick.id) stickMove(e); else if (e.pointerId === look.id || e.pointerType === 'mouse' && !e.buttons && state === 'run' && look.lx) { look.x += e.clientX - look.lx; look.y += e.clientY - look.ly; look.lx = e.clientX; look.ly = e.clientY } else if (e.pointerType === 'mouse') { look.lx = e.clientX; look.ly = e.clientY } });
-const up = e => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; home() } if (e.pointerId === look.id) { look.id = null; if (e.type === 'pointerup' && look.tap && fireSide === 0 && stick.id !== null && e.timeStamp - look.t0 < 200 && Math.hypot(e.clientX - look.x0, e.clientY - look.y0) < 9) fire() } for (const b of ['fire', 'fire2']) if ($(b).pid === e.pointerId) $(b).classList.remove('on') }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
-const fire = () => { if (run && state === 'run') { run.fireT = .6; shoot() } }; for (const b of ['fire', 'fire2']) $(b).addEventListener('pointerdown', e => { e.preventDefault(); $(b).pid = e.pointerId; $(b).classList.add('on'); fire(); if (b === 'fire2' && look.id === null && e.pointerType !== 'mouse') grab(e) });
+const up = e => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; home() } if (e.pointerId === look.id) { look.id = null; if (e.type === 'pointerup' && look.tap && fireSide === 0 && stick.id !== null && e.timeStamp - look.t0 < 200 && Math.hypot(e.clientX - look.x0, e.clientY - look.y0) < 9) fire(e) } for (const b of ['fire', 'fire2']) if ($(b).pid === e.pointerId) $(b).classList.remove('on') }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+const fire = e => { if (run && state === 'run') { run.fireT = .6; shoot(e?.timeStamp) } }; for (const b of ['fire', 'fire2']) $(b).addEventListener('pointerdown', e => { e.preventDefault(); $(b).pid = e.pointerId; $(b).classList.add('on'); fire(e); if (b === 'fire2' && look.id === null && e.pointerType !== 'mouse') grab(e) });
 const setSide = v => { fireSide = v; store.set('side', v); $('hud').dataset.side = v; $('side').textContent = ['Fire: left', 'Fire: right', 'Fire: both'][v] }; setSide(fireSide); $('side').onclick = () => setSide((fireSide + 1) % 3); $('rel').addEventListener('pointerdown', e => { e.preventDefault(); reload() });
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); key[{ arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' }[k] || k] = true; if (state === 'run') { if (k === ' ') { e.preventDefault(); if (!e.repeat) fire() } if (k === 'r') reload() } }); addEventListener('keyup', e => { const k = e.key.toLowerCase(); key[{ arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' }[k] || k] = false }); addEventListener('blur', () => { for (const k in key) key[k] = false }); addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('visibilitychange', () => { last = 0 });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); key[{ arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' }[k] || k] = true; if (state === 'run') { if (k === ' ') { e.preventDefault(); if (!e.repeat) fire(e) } if (k === 'r') reload() } }); addEventListener('keyup', e => { const k = e.key.toLowerCase(); key[{ arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' }[k] || k] = false }); addEventListener('blur', () => { for (const k in key) key[k] = false }); addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('visibilitychange', () => { last = 0 });
 
 // ---------- install as an app ----------
 { const svg = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`, SHARE = svg('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'), PLUS = svg('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>'), DOTS = svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>');
@@ -172,12 +227,16 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase(); key[{ arrowup:
 
 // ---------- loop ----------
 let last = 0;
-function frame(dt) { tNow += dt; if (state === 'menu') { const x = 3, z = 4.2, land = W > H, b = .5 + Math.sin(tNow * .25) * .3; me.update(dt, { x, z, yaw: .95, pitch: 0, vx: 0, vz: 0, mode: 'aim', k: 0 }); const f = V(Math.sin(b), 0, Math.cos(b)); cam.up.set(0, 1, 0); cam.position.set(x, 0, z).addScaledVector(f, land ? 2.7 : 3.4).setY(1.62); if (land) cam.lookAt(x - f.z * 1.0, 1.1, z + f.x * 1.0); else cam.lookAt(x + .16, .96, z) } else if (state === 'replay') replay(dt); else step(dt); fx(dt); world.dome.position.copy(cam.position).setY(0); if (!window.__skip) R.render(scene, cam) }
-// Slow phones: first fewer pixels, then a smaller shadow map. If fewer pixels do not help (a phone locked to 30 fps), sharpness comes back.
-const q = { n: 0, sum: 0, was: 0, full: dpr, step: 0 };
-function tune(raw) { if (q.step > 5 || raw > .4) return; q.sum += raw; if (++q.n < 8 || q.n < 70 && q.sum < 2) return; const a = q.sum / q.n; q.n = q.sum = 0; if (a < .024) { q.was = 0; return } if (q.was && a > q.was * .93) { q.step = 6; if (a < .037) dpr = q.full; const m = world.sun.shadow; m.mapSize.set(1024, 1024); if (m.map) { m.map.dispose(); m.map = null } layout(); return } if (dpr <= .75) { q.step = 6; return } q.was = a; q.step++; dpr = Math.max(.75, dpr - .35); layout() }
+function frame(dt, draw = true) { tNow += dt; if (state === 'menu') { const x = 3, z = 4.2, land = W > H, b = .5 + Math.sin(tNow * .25) * .3; me.update(dt, { x, z, yaw: .95, pitch: 0, vx: 0, vz: 0, mode: 'aim', k: 0 }); const f = V(Math.sin(b), 0, Math.cos(b)); cam.up.set(0, 1, 0); cam.position.set(x, 0, z).addScaledVector(f, land ? 2.7 : 3.4).setY(1.62); if (land) cam.lookAt(x - f.z * 1.0, 1.1, z + f.x * 1.0); else cam.lookAt(x + .16, .96, z) } else if (state === 'replay') replay(dt); else step(dt); fx(dt); world.dome.position.copy(cam.position).setY(0); world.sky.time.value = tNow; if (draw && !window.__skip) post.render(scene, cam, { sun: world.sun, exposure: world.exposure || 1, time: tNow, lamps: sfx.lamps, smokeScene: sfx.smoking ? sfx.smokeScene : null, onDepth: (t, w, h) => sfx.depth(t, w, h) }) }
+// Slow phones: fewer pixels a step at a time, then fewer effects. Sharpness comes back when there is room.
+const gov = new Governor(dpr);
+function tune(raw) { const what = gov.frame(raw); if (what === 'dpr') { dpr = gov.dpr; layout() } else if (what === 'effects' && quality > 1) { quality = 1; picUi(); applyQuality() } }
 $('c').addEventListener('webglcontextrestored', () => location.reload());
 document.addEventListener('pointerdown', () => { if (state !== 'load') A.wake() }, true);
-function loop(t) { requestAnimationFrame(loop); if (window.__manual) return; const raw = last ? (t - last) / 1000 : .016; last = t; frame(Math.min(.05, raw)); tune(raw) }
+function loop(t) { requestAnimationFrame(loop); if (window.__manual) return; const raw = last ? (t - last) / 1000 : .016; last = t; meter.begin();
+  // a slow frame is simulated in steps of at most 50 ms, so walking, drawing and reloading keep real speed down to 4 fps
+  const all = Math.min(.25, raw), n = Math.max(1, Math.ceil(all / .05 - 1e-6)), h = all / n; for (let i = 1; i <= n; i++) { behind = all - h * i; frame(h, i === n) } behind = 0;
+  meter.end(raw); tune(raw) }
+if (window.__test) window.__fx = () => sfx, window.__h = height;
 if (window.__test) window.__t = { frame, begin, results, finish, shoot, reload, get run() { return run }, get rep() { return rep }, get state() { return state }, STAGES, setStage, pick, stick, look, get world() { return world }, blocked, aimPoint, done, eye, setAim: v => aimMode = v, setView, R, get me() { return me }, cam };
 load().then(() => { try { sessionStorage.removeItem('standby.re'); sessionStorage.removeItem('standby.up') } catch (e) {} }, e => { console.error(e); window.sbFail(e && e.message || e) });
