@@ -91,15 +91,32 @@ vec2 nx=NT(wp.zy),ny=NT(wp.xz),nz=NT(wp.xy);vec3 w=normalize(wn);float a=1.-.95*
   }
   mats() {
     const wood = cv(256, 256, (g, w, h) => { g.fillStyle = '#7a5f43'; g.fillRect(0, 0, w, h); for (let i = 0; i < 420; i++) { g.strokeStyle = `rgba(${rnd() < .6 ? '44,28,15' : '172,138,96'},${rr(.08, .4)})`; g.lineWidth = rr(.5, 2.5); const y = rr(0, h); g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(80, y + rr(-6, 6), 170, y + rr(-6, 6), w, y); g.stroke() } });
-    const card = (c, l) => cv(256, 256, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,255,255'},${rr(.01, .05)})`; g.fillRect(rr(0, w), rr(0, h), rr(2, 60), 1) } g.strokeStyle = l; g.lineWidth = 1.3; g.setLineDash([5, 3]); g.strokeRect(96, 70, 64, 90); g.strokeRect(107, 16, 42, 18); g.strokeRect(64, 60, 128, 158) });
+    // cardboard with perforated zone lines, drawn from the same numbers hit() scores by: what you see is what counts.
+    // Canvas 512: a point (x, y) of the target, in metres, is at (x / .6 + .5, 1 - y / .8) of it.
+    const card = (c, line, zones) => cv(512, 512, (g, w, h) => {
+      const X = x => (x / .6 + .5) * w, Y = y => (1 - y / .8) * h;
+      g.fillStyle = c; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 60; i++) { const x = rr(0, w), y = rr(0, h), r = rr(20, 90), q = g.createRadialGradient(x, y, 0, x, y, r), k = rnd() < .5 ? '60,35,10' : '255,240,215'; q.addColorStop(0, `rgba(${k},${rr(.03, .09)})`); q.addColorStop(1, `rgba(${k},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2) }
+      for (let i = 0; i < 5200; i++) { g.fillStyle = `rgba(${rnd() < .55 ? '40,22,8' : '255,245,225'},${rr(.04, .14)})`; g.fillRect(rr(0, w), rr(0, h), rr(1, 7), 1.3) }
+      g.strokeStyle = line; g.lineCap = 'butt';
+      const box = (x, y0, y1) => g.strokeRect(X(-x), Y(y1), X(x) - X(-x), Y(y0) - Y(y1));
+      if (zones) {
+        g.lineWidth = 2.6; g.setLineDash([9, 6]); box(.078, .27, .575); box(.15, .11, .61); box(.052, .645, .725);
+        g.fillStyle = line; g.font = '700 22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('A', X(0), Y(.42)); g.fillText('A', X(0), Y(.685)); g.fillText('C', X(.114), Y(.36)); g.fillText('D', X(.19), Y(.36));
+      }
+      // the cut edge
+      g.setLineDash([]); g.lineWidth = 7; g.beginPath(); [[-.075, .76], [.075, .76], [.075, .61], [.15, .61], [.229, .5], [.229, .19], [.13, 0], [-.13, 0], [-.229, .19], [-.229, .5], [-.15, .61], [-.075, .61]].forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath(); g.stroke();
+    });
     // beams: one photographed weathered plank with its relief (Poly Haven, CC0)
     this.m = { wood: new T.MeshStandardMaterial({ map: this.tex.wood, normalMap: this.tex.woodN, roughness: .85 }), stick: new T.MeshStandardMaterial({ color: 0xe0b47a, roughness: .8, map: wood }), blk: new T.MeshStandardMaterial({ color: 0x171713, roughness: .6 }), steel: new T.MeshStandardMaterial({ color: 0xe9ebe8, roughness: .45, metalness: .25 }),
       yel: new T.MeshStandardMaterial({ roughness: .7, map: cv(128, 32, g => { g.fillStyle = '#dcb53a'; g.fillRect(0, 0, 128, 32); for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(70,45,15,${rr(.05, .35)})`; g.fillRect(rr(0, 128), rr(0, 32), rr(4, 40), rr(1, 3)) } }) }),
       net: new T.MeshStandardMaterial({ transparent: true, depthWrite: false, side: 2, roughness: .8, map: cv(64, 64, g => { g.clearRect(0, 0, 64, 64); g.strokeStyle = '#0d0d0c'; g.lineWidth = 8; g.strokeRect(0, 0, 64, 64) }) }),
-      brown: new T.MeshStandardMaterial({ map: card('#b58658', '#6d4a2a99'), roughness: .9 }), white: new T.MeshStandardMaterial({ map: card('#dfe4e8', '#8f97a0'), roughness: .8 }), hole: new T.MeshBasicMaterial({ color: 0x0a0806 }), splat: new T.MeshBasicMaterial({ color: 0x55585a }) };
+      brown: new T.MeshStandardMaterial({ map: card('#b58658', '#5f3f22cc', true), roughness: .9 }), white: new T.MeshStandardMaterial({ map: card('#dfe4e8', '#8f97a0', false), roughness: .8 }), hole: new T.MeshBasicMaterial({ color: 0x0a0806 }), splat: new T.MeshBasicMaterial({ color: 0x55585a }) };
     const sh = pts => { const s = new T.Shape(); pts.forEach((a, i) => i ? s.lineTo(...a) : s.moveTo(...a)); return s };
     const ex = (s, d) => new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 20 }); this.poly = [[-.075, .76], [.075, .76], [.075, .61], [.15, .61], [.229, .5], [.229, .19], [.13, 0], [-.13, 0], [-.229, .19], [-.229, .5], [-.15, .61], [-.075, .61]];
     const uvf = g => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / .6 + .5, u.getY(i) / .8); return g };
+    for (const [m, k] of [[this.m.brown, .3], [this.m.white, .16]]) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = k }
     this.geo = { t: uvf(ex(sh(this.poly), .006)), hc: ex(sh([[-.232, .52], [-.232, .19], [-.132, -.002], [.12, -.002]]), .004), plate: new T.CylinderGeometry(.115, .115, .012, 28).rotateX(Math.PI / 2), hole: new T.CircleGeometry(.0115, 10), splat: new T.CircleGeometry(.022, 9) };
     const ps = new T.Shape(); ps.moveTo(-.13, 0); ps.lineTo(-.13, .5); ps.lineTo(-.06, .72); ps.absarc(0, .82, .13, Math.PI * 1.32, Math.PI * -.32, true); ps.lineTo(.06, .72); ps.lineTo(.13, .5); ps.lineTo(.13, 0); this.geo.popper = ex(ps, .012);
   }
