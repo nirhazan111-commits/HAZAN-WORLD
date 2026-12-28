@@ -1,0 +1,14 @@
+// Keeps a copy of the game on the phone, so the installed app opens without a connection.
+// Online, the page and its code always come from the network first, so updates arrive by themselves.
+const NAME = 'stand-by-1';
+const FILES = ["./", "a/beep.mp3", "a/casing.mp3", "a/click.mp3", "a/dirt.mp3", "a/holster.mp3", "a/magin.mp3", "a/magout.mp3", "a/paper.mp3", "a/rack.mp3", "a/shot0.mp3", "a/shot1.mp3", "a/shot2.mp3", "a/steel.mp3", "a/step0.mp3", "a/step1.mp3", "a/step2.mp3", "a/step3.mp3", "a/v_clear.mp3", "a/v_finished.mp3", "a/v_makeready.mp3", "a/v_rangeclear.mp3", "a/v_ready.mp3", "a/v_standby.mp3", "a/wind.mp3", "actor.js", "app.webmanifest", "audio.js", "icon.svg", "icon180.png", "icon192.png", "icon512.png", "index.html", "jsm/loaders/GLTFLoader.js", "jsm/utils/BufferGeometryUtils.js", "jsm/utils/SkeletonUtils.js", "m/props.json", "m/s1.json", "m/s2.json", "m/s3.json", "main.js", "stages.js", "t/d.jpg", "t/dn.jpg", "t/g.jpg", "t/gn.jpg", "t/grass.webp", "t/leather_c.jpg", "t/leather_n.jpg", "t/leather_r.jpg", "t/metal_c.jpg", "t/metal_n.jpg", "t/metal_r.jpg", "t/open-sans-latin-600-normal.woff2", "t/open-sans-latin-700-normal.woff2", "t/open-sans-latin-800-italic.woff2", "t/open-sans-latin-800-normal.woff2", "t/poly_c.jpg", "t/poly_n.jpg", "t/poly_r.jpg", "t/rock.jpg", "t/trees.webp", "three.core.min.js", "three.module.min.js", "world.js"];
+self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(async c => { for (let i = 0; i < FILES.length; i += 6) await c.addAll(FILES.slice(i, i + 6)) }).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('stand-by-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+const store = async (req, res) => { if (res.ok && res.status === 200) { const c = await caches.open(NAME); await c.put(req, res) } };
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope)) return;
+  const code = e.request.mode === 'navigate' || /\.(js|html|webmanifest)$/.test(u.pathname), hit = () => caches.match(e.request, { ignoreSearch: true, cacheName: NAME }), net = () => fetch(e.request).then(r => { e.waitUntil(store(e.request, r.clone()).catch(() => {})); return r });
+  if (!code) { e.respondWith(hit().then(r => r || net())); return }
+  // a weak signal must not hold the game on a white screen: after 4 seconds the saved copy opens
+  e.respondWith((async () => { const old = await hit(); if (!old) return net(); let t; const late = new Promise(r => { t = setTimeout(() => r(old), 4000) }); return Promise.race([net().catch(() => old), late]).finally(() => clearTimeout(t)) })());
+});
