@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>נויה</title><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="נויה"><link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon180.png">
+<!-- The home screen icon for Noya. Opened from the icon (#open) it goes straight to her page and stays in Safari, where the microphone works.
+     The face is a rendering of a Microsoft Rocketbox avatar, MIT licence, Copyright (c) 2020 Microsoft. -->
+<style>body{margin:0;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;box-sizing:border-box;background:#241b15;color:#fff;font:18px/1.6 system-ui,sans-serif;text-align:center}img{width:140px;border-radius:32px}h1{margin:0;font-size:40px;line-height:1.1}ol{margin:0;padding-inline-start:24px;text-align:start;max-width:340px}a{padding:14px 28px;border-radius:26px;background:#ffd35c;color:#241b15;font-weight:700;text-decoration:none}</style>
+</head><body>
+<img src="icon180.png" alt="נויה"><h1>נויה</h1>
+<ol><li>לוחצים על שיתוף ב־Safari</li><li>בוחרים "הוסף למסך הבית"</li><li>מכבים "פתח כיישום אינטרנט", אם זה מופיע</li><li>לוחצים "הוסף"</li></ol>
+<a id="go" href="https://claude.ai/artifact/LLWvnAERXoebFrqgYmsCQX">לפתוח עכשיו</a>
+<script>{
+const go=()=>location.replace(document.getElementById('go').href)
+// the first visit marks the address, so the icon that is saved from it opens her directly
+if(location.hash==='#open')go();else history.replaceState(null,'','#open')
+// a move made by the page itself stays in Safari; a pressed link may be handed to the Claude app
+document.getElementById('go').onclick=e=>{e.preventDefault();setTimeout(go,1200)}
+}</script></body></html>
