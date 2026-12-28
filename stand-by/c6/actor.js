@@ -114,7 +114,7 @@ export class Actor {
     const put = (p, f, u, c, a, g = 0) => { L.p.lerp(p, a); L.f.normalize().lerp(f, a); L.u.normalize().lerp(u, a); L.c += (c - L.c) * a; L.g = (L.g || 0) * (1 - a) + a * g };
     if (s.mode === 'aim' || s.mode === 'reload' || s.mode === 'rack') {
       const dur = RACK_T, t = k * dur, on = s.mode !== 'aim', back = on ? S(t, 1.5, dur - .06) : 0, rl = on ? S(t, 0, .17) * (1 - back) : 0, rk = on ? S(t, .82, 1.06) : 0, up0 = on ? 1 - S(t, .16, .32) : 0;
-      const p = eye.clone().addScaledVector(aim, (this.isFP ? .35 : .43) - .034 * this.kick - this.kb[0]); gd = aim.clone().addScaledVector(up, .06 * this.kick + this.ku[0]).normalize(); gd.x += this.ky[0] * Math.cos(this.pitch) + (this.isFP && !on ? .14 : 0); gd.normalize(); gu = up.clone(); gu.x += this.kr[0] + (this.isFP && !on ? .12 : 0); gu.normalize();
+      const p = eye.clone().addScaledVector(aim, (this.isFP ? .35 : .43) - .034 * this.kick - this.kb[0]); gd = aim.clone().addScaledVector(up, .06 * this.kick + this.ku[0]).normalize(); gd.x += this.ky[0] * Math.cos(this.pitch); gd.normalize(); gu = up.clone(); gu.x += this.kr[0]; gu.normalize();
       if (on) { // the pistol swings across the body, left side to the eye
         const d1 = aim.clone().multiplyScalar(.34 + .3 * rk).addScaledVector(up, .4 + .5 * up0 + .28 * rk).add(V(.86 - .1 * up0 - .24 * rk, 0, 0)).normalize(), u1 = up.clone().addScaledVector(aim, -.5 + .1 * rk).add(V(-.1, 0, 0)); u1.addScaledVector(d1, -u1.dot(d1)).normalize();
         gd.lerp(d1, rl).normalize(); gu.lerp(u1, rl); gu.addScaledVector(gd, -gu.dot(gd)).normalize();
