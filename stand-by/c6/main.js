@@ -50,6 +50,7 @@ const boom = (a, quiet, end) => {
   A.shot(quiet ? .55 : 1); A.play('casing', { v: .16, delay: .45, pan: .3 });
 };
 const fx = dt => {
+  if (me) me.calm = calm;
   magFx(dt); punch *= Math.exp(-18 * dt); sfx.update(dt, cam, me && run && state === 'run' && run.mode === 'aim' ? () => me.muzzle() : null);
   for (const c of cases) if (c.life > 0) { c.life -= dt; c.v.y -= 9.8 * dt; c.position.addScaledVector(c.v, dt); c.rotation.x += dt * 25; c.rotation.z += dt * 14; if (c.position.y < .03) { c.position.y = .03; c.v.multiplyScalar(.35); c.v.y = Math.abs(c.v.y) } if (c.life <= 0) c.visible = false }
 };

@@ -97,7 +97,7 @@ export class Actor {
       this.F[s] = { lu: u.length(), lf: f.length(), up: basis(u, n).invert(), fo: basis(f, n).invert(), ha: basis(k, a).invert(), pole: el };
       const t = P[s+' Calf'].clone().sub(P[s+' Thigh']), c = P[s+' Foot'].clone().sub(P[s+' Calf']); Object.assign(this.F[s], { lt: t.length(), lc: c.length(), th: basis(t, Z).invert(), ca: basis(c, Z).invert() }) }
     this.gun = pistol; if (pistol) { this.g.add(pistol); this.mag = makeMag(tx); this.g.add(this.mag) } this.fe = V(0, 0, 0); this.hol = holster; if (holster) this.g.add(holster);
-    this.ph = 0; this.sp = 0; this.kick = 0; this.hipYaw = 0; this.cr = 0; this.lean = 0; this.L = { p: V(.3,.85,.08), f: V(0,-1,.2), u: V(0,.2,1), c: .3 }; this.R = { p: V(-.3,.85,.08), f: V(0,-1,.2), u: V(0,.2,1), c: .3 }; this.gq = new T.Quaternion(); this.gp = V(-.2,.86,-.02); this.slide = 0; this.pitch = 0; this.kb = [0, 0]; this.ku = [0, 0]; this.ky = [0, 0]; this.kr = [0, 0]; this.last = -9; this.vl = V(0,0,0); this.onStep = null; this.t = 0;
+    this.ph = 0; this.sp = 0; this.kick = 0; this.hipYaw = 0; this.cr = 0; this.lean = 0; this.L = { p: V(.3,.85,.08), f: V(0,-1,.2), u: V(0,.2,1), c: .3 }; this.R = { p: V(-.3,.85,.08), f: V(0,-1,.2), u: V(0,.2,1), c: .3 }; this.gq = new T.Quaternion(); this.gp = V(-.2,.86,-.02); this.slide = 0; this.pitch = 0; this.calm = false; this.trig = 0; this.lag = { x: 0, y: 0, yaw: null, pitch: 0, vz: 0 }; this.swayT = V(0, 0, 0); this.kb = [0, 0]; this.ku = [0, 0]; this.ky = [0, 0]; this.kr = [0, 0]; this.last = -9; this.vl = V(0,0,0); this.onStep = null; this.t = 0;
   }
   // targets for hands by mode. s.k = progress 0..1 where a mode has a timeline
   hands(s) {
@@ -119,6 +119,7 @@ export class Actor {
         const d1 = aim.clone().multiplyScalar(.34 + .3 * rk).addScaledVector(up, .4 + .5 * up0 + .28 * rk).add(V(.86 - .1 * up0 - .24 * rk, 0, 0)).normalize(), u1 = up.clone().addScaledVector(aim, -.5 + .1 * rk).add(V(-.1, 0, 0)); u1.addScaledVector(d1, -u1.dot(d1)).normalize();
         gd.lerp(d1, rl).normalize(); gu.lerp(u1, rl); gu.addScaledVector(gd, -gu.dot(gd)).normalize();
         const G = eye.clone().add(V(-.03 - .012 * rk, 0, 0)).addScaledVector(up, .098 + .02 * up0 - .02 * rk - .008 * Math.exp(-(((t - .74) / .05) ** 2)) * -1).addScaledVector(aim, .35), z = gd, x = gu.clone().cross(z), q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x, z.clone().cross(x), z)); p.lerp(G.sub(GRIP.R.o.clone().negate().applyQuaternion(q)), rl) }
+      if (this.isFP && !on) this.swayed(p, gd, gu); else this.swayT.set(0, 0, 0);
       grip(p, gd, gu);
       if (on) { const w = work(p, gd, gu), belt = V(.16, 1.12, .3), bf = V(-.3, .8, .5), bu = V(0, .4, -.8), g0 = { p: L.p.clone(), f: L.f.clone().normalize(), u: L.u.clone().normalize() };
         mag = t < .16 && !s.ready ? 1 : t < .36 ? 0 : t < .76 ? {} : 1;
@@ -156,7 +157,7 @@ export class Actor {
       const pole = V(q * .12, 0, 1).applyQuaternion(hy); pole.addScaledVector(d, -pole.dot(d)).normalize(); const knee = hip.clone().addScaledVector(d, x).addScaledVector(pole, hh), an = hip.clone().addScaledVector(d, L);
       const fw = V(q * .1, 0, 1).applyQuaternion(hy); D[T_].copy(basis(knee.clone().sub(hip), fw)).multiply(f.th); D[C].copy(basis(an.clone().sub(knee), fw)).multiply(f.ca); D[Fo].copy(rot(Y, this.hipYaw + q * .18)).multiply(rot(X, tilt)); P[C].copy(knee); P[Fo].copy(an) }
     // arms
-    const H = this.hands(s);
+    this.sway(dt, s); const H = this.hands(s);
     if (this.hol) { // the rig rides on the right thigh, and the hand goes to where the pistol really is
       const q = D['R Thigh'].clone().multiply(HQ), o = HOL.clone().sub(Pb['R Thigh']).applyQuaternion(D['R Thigh']).add(P['R Thigh']); this.hol.position.copy(o); this.hol.quaternion.copy(q);
       const dr = s.mode === 'draw' && s.k < .45, k = s.k || 0, lift = dr ? Math.max(0, k - .3) * 1.6 : s.mode === 'holster' ? .3 * Math.max(0, 1 - k * 2) : 0;
@@ -176,7 +177,7 @@ export class Actor {
       const pole = low ? V(q * 1.2, -.75, -.2) : V(q * .75, -.8, -.45); pole.addScaledVector(d, -pole.dot(d)).normalize(); const el = sh.clone().addScaledVector(d, x).addScaledVector(pole, hh), wr = sh.clone().addScaledVector(d, L), ud = el.clone().sub(sh), fd = wr.clone().sub(el), n = ud.clone().cross(fd).normalize();
       D[U].copy(basis(ud, n)).multiply(f.up); D[Fo].copy(basis(fd, n)).multiply(f.fo); P[Fo].copy(el); P[Ha].copy(wr); if (s2 === 'R' && H.tie) off.copy(wr).sub(t); D[Ha].copy(basis(st.f, st.u)).multiply(f.ha);
       const uu = st.u.clone().addScaledVector(st.f.clone().normalize(), -st.u.dot(st.f.clone().normalize())).normalize(), sg = s2 === 'R' ? 1 : -1, hb = basis(st.f, st.u);
-      for (let i = 0; i < 5; i++) { let a = 0; ['', '1', '2'].forEach((j, z) => { const nn = `${s2} Finger${i}${j}`; if (!this.b[nn]) return; a += i === 0 ? st.c * .12 + (st.th || 0) * [1, .25, .2][z] : st.c * ((s2 === 'R' && i === 1) ? [.2, .75, .45][z] : [.75, 1.15, .7][z]); D[nn].copy(rot(uu, sg * a)); if (st.g > .01) D[nn].slerp(hb.clone().multiply(GRIP[s2].q[i][z]).multiply(hb.clone().invert()), Math.min(1, st.g)); D[nn].multiply(D[Ha]) }) } }
+      for (let i = 0; i < 5; i++) { let a = 0; ['', '1', '2'].forEach((j, z) => { const nn = `${s2} Finger${i}${j}`; if (!this.b[nn]) return; a += i === 0 ? st.c * .12 + (st.th || 0) * [1, .25, .2][z] : st.c * ((s2 === 'R' && i === 1) ? [.2, .75, .45][z] : [.75, 1.15, .7][z]); D[nn].copy(rot(uu, sg * a)); if (st.g > .01) D[nn].slerp(hb.clone().multiply(GRIP[s2].q[i][z]).multiply(hb.clone().invert()), Math.min(1, st.g)); if (i === 1 && s2 === 'R' && this.trig > .01) D[nn].premultiply(rot(uu, sg * this.trig * [.12, .28, .2].slice(0, z + 1).reduce((x, y) => x + y))); D[nn].multiply(D[Ha]) }) } }
     // write bones
     for (const n of ORDER) { const b = this.b[n]; if (!b) continue; const p = this.par[n], Qw = this.Qw[n].copy(D[n]).multiply(this.Qb[n]); b.quaternion.copy(p ? this.Qw[p] : this.rootQ).invert().multiply(Qw); if (n === 'Pelvis') b.position.copy(P.Pelvis).applyMatrix4(this.rootInv) }
     if (this.isFP && FP_MODES.includes(s.mode)) for (const s2 of 'LR') { const b = this.b[s2 + ' UpperArm']; if (!b) continue; this.g.updateMatrixWorld(true); b.position.copy(b.parent.worldToLocal(this.g.localToWorld(P[s2 + ' UpperArm'].clone()))) }
@@ -190,7 +191,7 @@ export class Actor {
     if (this.gun) { const G = this.gun, m = new T.Matrix4(), z = H.gd.clone().normalize(), x = H.gu.clone().cross(z).normalize(), y = z.clone().cross(x); let gq, gp; if (H.att) { gq = new T.Quaternion().setFromRotationMatrix(m.makeBasis(x, y, z)); this.gq.slerp(gq, damp(s.snap || s.mode === 'rack' ? 200 : 30, dt)); gp = P['R Hand'].clone().add(GRIP.R.o.clone().negate().applyQuaternion(this.gq)); this.gp.copy(gp) } else { if (this.hol) { this.gq.copy(this.hol.quaternion); this.gp.copy(this.hol.position) } else { this.gq.setFromRotationMatrix(m.makeBasis(V(1,0,0), V(0,.1,1).normalize(), V(0,-1,.1).normalize())).premultiply(hy); this.gp.set(-.215, .93 - this.cr + bob, .0).applyQuaternion(hy) } }
       G.visible = !s.nogun; G.position.copy(this.gp); G.quaternion.copy(this.gq); this.slide *= Math.exp(-30 * dt); G.getObjectByName('slide').position.z = -.032 * Math.min(1.1, Math.max(this.slide, s.lock || 0, H.sl));
       const M = this.mag, h = H.mag; M.visible = !s.nogun && !!h && !(h === 1 && s.nomag); if (h && h !== 1) { M.quaternion.copy(h.q).multiply(TILT); M.position.copy(h.p).add(adj).add(off).addScaledVector(h.f, .088).add(V(-.052, 0, -.004).applyQuaternion(h.q)).add(SEAT.clone().sub(HOLD).applyQuaternion(h.q)) } else { M.quaternion.copy(this.gq).multiply(TILT); M.position.copy(SEAT).applyQuaternion(this.gq).add(this.gp) }
-      if (s.snap && this.kick < .02) { const a = V(0, Math.sin(s.pitch), Math.cos(s.pitch)), d = V(0, SIGHT, .0385).applyQuaternion(this.gq).add(this.gp).sub(this.fp); d.addScaledVector(a, -d.dot(a)); if (d.length() < .04) this.fe.lerp(d, damp(8, dt)) } this.fp.add(this.fe) }
+      if (s.snap && this.kick < .02) { const a = V(0, Math.sin(s.pitch), Math.cos(s.pitch)), d = V(0, SIGHT, .0385).applyQuaternion(this.gq).add(this.gp).sub(this.fp).sub(this.swayT); d.addScaledVector(a, -d.dot(a)); if (d.length() < .04) this.fe.lerp(d, damp(8, dt)) } this.fp.add(this.fe) }
   }
   // first person: only outer faces are drawn, so the camera can sit inside the head
   setFP(on) { if (this.isFP === on) return; this.isFP = on; this.body.traverse(o => { if (o.isMesh) { const m = o.material; m.side0 ??= m.side; m.side = on ? T.FrontSide : m.side0; m.shadowSide = T.DoubleSide; m.needsUpdate = true } }) }
@@ -199,7 +200,21 @@ export class Actor {
   setDot(p, aim) { const d = this.gun.dot; if (!p) { d.position.set(0, SIGHT, .0385); d.visible = true; return } this.g.updateMatrixWorld(true); const o = this.gun.optic.worldToLocal(p.clone()), v = this.gun.optic.worldToLocal(p.clone().add(aim)).sub(o), q = o.addScaledVector(v, (.0385 - o.z) / v.z); d.position.set(q.x, q.y, .0385); d.visible = Math.abs(q.x) < .0144 && Math.abs(q.y - SIGHT) < .0112 }
   // recoil, for the picture only: a jolt that is gone by the next shot, and springs for back, up, side and roll.
   // The first shot of a string hits hardest.
-  fire() { const k = this.t - this.last > .35 ? 1.3 : .86; this.last = this.t; this.kick = 1; this.kb[1] += .3 * k; this.ku[1] += .55 * k; this.ky[1] += (Math.random() - .5) * .5 * k; this.kr[1] += (Math.random() - .5) * 1.6 * k }
+  fire() { const k = this.t - this.last > .35 ? 1.3 : .86; this.last = this.t; this.kick = 1; this.trig = 1; this.kb[1] += .3 * k; this.ku[1] += .55 * k; this.ky[1] += (Math.random() - .5) * .5 * k; this.kr[1] += (Math.random() - .5) * 1.6 * k }
   springs(dt) { for (const s of [this.kb, this.ku, this.ky, this.kr]) for (let i = 0, h = dt / 3; i < 3; i++) { s[1] += (-260 * s[0] - 21 * s[1]) * h; s[0] += s[1] * h } }
+  // how the gun moves in the hands: it trails a turn and settles, rises and falls with breath and steps,
+  // tips into a sidestep and dips on a stop. Picture only: it turns about the sight window, so the dot stays on the line of fire.
+  sway(dt, s) {
+    const l = this.lag, k = this.calm ? .35 : 1, far = v => Math.max(-.09, Math.min(.09, v));
+    const turn = l.yaw === null || dt <= 0 ? 0 : Math.atan2(Math.sin(s.yaw - l.yaw), Math.cos(s.yaw - l.yaw)) / dt, tip = l.yaw === null || dt <= 0 ? 0 : (s.pitch - l.pitch) / dt; l.yaw = s.yaw; l.pitch = s.pitch;
+    l.x += (far(-turn * .045) * k - l.x) * damp(10, dt); l.y += (far(-tip * .045) * k - l.y) * damp(10, dt); l.vz += (this.vl.z - l.vz) * damp(5, dt); this.trig *= Math.exp(-16 * dt);
+  }
+  swayed(p, gd, gu) {
+    const l = this.lag, k = this.calm ? .35 : 1, mv = Math.min(1, Math.hypot(this.vl.x, this.vl.z) / 2.5), step = this.ph * Math.PI * 2;
+    const side = gu.clone().cross(gd).normalize(), q = gunQ(gd, gu), win = p.clone().add(V(0, SIGHT, .0385).sub(GRIP.R.o).applyQuaternion(q));
+    const rot_ = new T.Quaternion().setFromAxisAngle(gu, l.x).multiply(new T.Quaternion().setFromAxisAngle(side, -l.y - (this.vl.z - l.vz) * .022 * k)).multiply(new T.Quaternion().setFromAxisAngle(gd, l.x * 1.6 + this.vl.x * .022 * k));
+    this.swayT.copy(side).multiplyScalar(Math.sin(step) * .0055 * mv * k).addScaledVector(gu, (-Math.abs(Math.cos(step)) * .006 * mv + Math.sin(this.t * 1.7) * .0016 + Math.sin(this.t * .9) * .0009) * k);
+    p.sub(win).applyQuaternion(rot_).add(win).add(this.swayT); gd.applyQuaternion(rot_); gu.applyQuaternion(rot_);
+  }
   muzzle() { this.g.updateMatrixWorld(true); return this.gun.localToWorld(this.gun.muzzle.clone()) }
 }
