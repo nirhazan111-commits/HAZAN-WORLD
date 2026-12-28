@@ -1,4 +1,5 @@
 // Rigged soldier: analytic IK on the Rocketbox (Biped) skeleton. Actor space: +z forward, +y up, +x is the actor's LEFT.
+import { merge } from './merge.js';
 import * as T from '../three.module.min.js';
 import { clone } from '../jsm/utils/SkeletonUtils.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), q0 = new T.Quaternion();
@@ -31,6 +32,7 @@ const MAX = new T.Vector3(0, -1, -.2).normalize(), SEAT = new T.Vector3(0, -.008
 export function makeMag(tx) {
   const g = new T.Group(), m = pbr(tx, 'metal', 0x4a4d53), b = pbr(tx, 'poly', 0x1d1f22), br = pbr(tx, 'metal', 0xe0a840, { roughness: .6 }), add = (geo, mt, y, z = 0) => { const o = new T.Mesh(boxUV(geo), mt); o.position.set(0, y, z); o.castShadow = true; o.frustumCulled = false; g.add(o) };
   add(new T.BoxGeometry(.0165, .1, .029), m, 0); add(new T.BoxGeometry(.021, .01, .038), b, -.053, .002); const r = new T.CylinderGeometry(.0046, .0046, .024, 10); r.rotateX(Math.PI / 2); add(r, br, .053); for (const y of [-.03, -.012, .006, .024]) { const c = new T.CylinderGeometry(.0022, .0022, .0172, 8); c.rotateZ(Math.PI / 2); add(c, br, y, -.006) }
+  merge(g);
   return g;
 }
 export function makePistol(tx) {
@@ -66,7 +68,7 @@ export function makePistol(tx) {
   const gl = add(new T.PlaneGeometry(.03, .0236), new T.MeshBasicMaterial({ color: 0x5f86a0, transparent: true, opacity: .1, side: T.DoubleSide, depthWrite: false }), SIGHT, .04); gl.castShadow = false;
   const dot = add(new T.CircleGeometry(.0011, 16), new T.MeshBasicMaterial({ color: 0xff2418, side: T.DoubleSide, fog: false, toneMapped: false, depthWrite: false, transparent: true }), SIGHT, .0385); dot.castShadow = false; dot.renderOrder = 5;
   const halo = new T.Mesh(new T.CircleGeometry(.0022, 16), new T.MeshBasicMaterial({ color: 0xff2010, opacity: .3, transparent: true, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })); halo.renderOrder = 4; dot.add(halo);
-  g.getObjectByName('slide').add(o); g.optic = o; g.dot = dot; return g;
+  merge(o, m => m === dot || m === gl); merge(slide); merge(frame); g.getObjectByName('slide').add(o); g.optic = o; g.dot = dot; return g;
 }
 // open-top belt holster, in the pistol's own frame (barrel = +z)
 export function makeHolster(tx) {
@@ -78,7 +80,7 @@ export function makeHolster(tx) {
   const pg = new T.ExtrudeGeometry(ps, { depth: .005, bevelEnabled: true, bevelSize: .002, bevelThickness: .0015, bevelSegments: 2 }); pg.applyMatrix4(new T.Matrix4().makeBasis(V(0,1,0), V(0,0,1), V(1,0,0))); add(pg, b, .0255, .055, .0);
   for (const z of [.045, .13]) for (const y of [.012, .098]) { add(new T.BoxGeometry(.006, .012, .034), b, .024, y, z) } add(new T.BoxGeometry(.01, .022, .026), b, .02, .055, -.02);
   for (const [y, z] of [[.045, .06], [.082, .06], [.082, .15]]) { const c = new T.CylinderGeometry(.0045, .0045, .004, 10); c.rotateZ(Math.PI / 2); add(c, b, -.026, y, z) }
-  return g;
+  merge(g); return g;
 }
 export class Actor {
   constructor(gltf, pistol, holster, tx) {

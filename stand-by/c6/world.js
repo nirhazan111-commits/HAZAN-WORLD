@@ -1,4 +1,5 @@
 import * as T from '../three.module.min.js';
+import { merge } from './merge.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
 const hs = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s) };
@@ -68,11 +69,19 @@ gw=uW*(1.-smoothstep(.0,.3,wp.y))*smoothstep(.52,.62,fb(wp.xz*.55+11.));col*=1.-
         .replace('#include <normal_fragment_maps>', `{vec3 b=pow(abs(wn),vec3(4.));b/=b.x+b.y+b.z;
 #define NT(u) (mix(texture2D(tgn,(u)*.42).xy,texture2D(tdn,(u)*.23).xy,mx)*2.-1.)
 vec2 nx=NT(wp.zy),ny=NT(wp.xz),nz=NT(wp.xy);vec3 w=normalize(wn);float a=1.-.95*smoothstep(.3,.8,gw);w=normalize(w+a*(vec3(0.,nx.y,nx.x)*b.x+vec3(ny.x,0.,-ny.y)*b.y+vec3(nz.x,nz.y,0.)*b.z));normal=normalize((viewMatrix*vec4(w,0.)).xyz);}`) };
+    // hollows and the foot of the berms see less sky: measured once from the grid itself and kept in the vertices
+    const nx = 231, ny = 181, ao = new Float32Array(p.count * 3), base = this.ao = new Float32Array(p.count);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i, y = p.getY(k); let occ = 0;
+      for (const [r, wgt] of [[2, .45], [6, .55]]) for (let d = 0; d < 8; d++) { const a = d * Math.PI / 4, x = Math.min(nx - 1, Math.max(0, i + Math.round(Math.cos(a) * r))), z = Math.min(ny - 1, Math.max(0, j + Math.round(Math.sin(a) * r))), q = z * nx + x, dist = Math.hypot(p.getX(q) - p.getX(k), p.getZ(q) - p.getZ(k)) || 1; occ += wgt / 8 * Math.max(0, (p.getY(q) - y) / dist) }
+      base[k] = 1 - Math.min(.55, occ * .9); ao.fill(base[k], k * 3, k * 3 + 3);
+    }
+    g.setAttribute('color', new T.BufferAttribute(ao, 3)); m.vertexColors = true; this.ground = g;
     const e = new T.Mesh(g, m); e.receiveShadow = true; this.S.add(e);
   }
   nature() {
     const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), c = new T.Color();
-    const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = .75 + .45 * hs(p.getX(i) * 3.1 + p.getY(i) * 7, p.getZ(i) * 5); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .65, p.getZ(i) * k) } g.computeVertexNormals();
+    const g = new T.IcosahedronGeometry(1, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = .75 + .45 * hs(p.getX(i) * 3.1 + p.getY(i) * 7, p.getZ(i) * 5); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .65, p.getZ(i) * k) } g.computeVertexNormals();
     const N = 4200, I = new T.InstancedMesh(g, new T.MeshStandardMaterial({ roughness: .9 }), N); for (let i = 0; i < N; i++) { let x, z; if (i < 2600) { x = rr(-20, 24); z = rr(-27, -16) } else { x = rr(-12, 16); z = rr(-19, 4) } const s = Math.pow(rnd(), 3) * (i < 2600 ? .09 : .045) + .012; M.compose(V(x, height(x, z) + s * .2, z), Q.setFromEuler(E.set(rr(0, .6), rr(0, 6), rr(0, .6))), V(s, s, s)); I.setMatrixAt(i, M); const v = rr(.13, .34); I.setColorAt(i, c.setRGB(v, v * .93, v * .84)) } I.receiveShadow = true; this.S.add(I);
     const mk = o => { const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(o.p, 3)); b.setAttribute('uv', new T.Float32BufferAttribute(o.u, 2)); b.setIndex(o.i); b.computeVertexNormals(); return b };
     const rm = new T.MeshStandardMaterial({ map: this.tex.rock, roughness: .95, side: 2 }); this.props.rock.forEach(o => { const n = 26, R = new T.InstancedMesh(mk(o), rm, n); for (let i = 0; i < n; i++) { const w = rnd(); const x = w < .7 ? rr(-14, 19) : w < .85 ? rr(-13.5, -11) : rr(15.5, 18), z = w < .7 ? rr(-23.5, -18.3) : rr(-18, 2), s = rr(.16, .62) ** 1.2; M.compose(V(x, height(x, z) - s * .26, z), Q.setFromEuler(E.set(rr(-.15, .15), rr(0, 6), rr(-.3, .3))), V(s, s, s)); R.setMatrixAt(i, M) } R.castShadow = R.receiveShadow = true; this.S.add(R) });
@@ -110,12 +119,26 @@ vec2 nx=NT(wp.zy),ny=NT(wp.xz),nz=NT(wp.xy);vec3 w=normalize(wn);float a=1.-.95*
     return { mat, normal };
   }
   box(m, a, b, w, h) { const A = V(...a), B = V(...b), l = A.distanceTo(B), g = new T.BoxGeometry(l, h, w), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * l * 1.2 + hs(l, i >> 2)); const e = new T.Mesh(g, m); e.position.copy(A).lerp(B, .5); e.quaternion.setFromUnitVectors(V(1, 0, 0), B.sub(A).normalize()); e.castShadow = e.receiveShadow = true; this.stage.add(e) }
+  // soft dark contact under walls and stands, so they sit on the ground instead of floating over it
+  contact(st) {
+    const g = this.ground, p = g.attributes.position, c = g.attributes.color;
+    const lines = st.walls.map(w => [w[0], w[1], w[2], w[3], .5, .34]).concat(st.targets.map(([, x, z]) => [x, z, x + .001, z, .6, .42]));
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k), z = p.getZ(k); let s = 1;
+      if (x > -12 && x < 18 && z > -18 && z < 5) for (const [x1, z1, x2, z2, r, dark] of lines) { const dx = x2 - x1, dz = z2 - z1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz))), d = Math.hypot(x - x1 - dx * t, z - z1 - dz * t); if (d < r) s = Math.min(s, 1 - dark * (1 - d / r)) }
+      const v = this.ao[k] * s; c.setXYZ(k, v, v, v);
+    }
+    c.needsUpdate = true;
+  }
   build(st) {
     this.stage.traverse(o => { if (o.isMesh && !Object.values(this.geo).includes(o.geometry)) o.geometry.dispose() }); this.stage.clear(); this.theme(st.theme); sd = 99; const M = this.m, H = 1.9;
     for (const [x1, z1, x2, z2] of st.walls) { const l = Math.hypot(x2 - x1, z2 - z1), dx = (x2 - x1) / l, dz = (z2 - z1) / l; for (const [x, z] of [[x1, z1], [x2, z2]]) { this.box(M.wood, [x, 0, z], [x, H, z], .1, .1); this.box(M.stick, [x - .2, .05, z], [x + .2, .05, z], .3, .03) } this.box(M.wood, [x1, H, z1], [x2, H, z2], .1, .1); this.box(M.wood, [x1, .2, z1], [x2, .2, z2], .06, .12); for (const [x, z, s] of [[x1, z1, 1], [x2, z2, -1]]) this.box(M.wood, [x, H - .45, z], [x + dx * .45 * s, H, z + dz * .45 * s], .05, .08);
       const g = new T.PlaneGeometry(l, H - .2), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * l / .075, u.getY(i) * (H - .2) / .075); const m = new T.Mesh(g, M.net); m.position.set((x1 + x2) / 2, H / 2 + .1, (z1 + z2) / 2); m.rotation.y = -Math.atan2(z2 - z1, x2 - x1); this.stage.add(m) }
     const A = st.area; for (let i = 0; i < A.length; i++) { const p = A[i], q = A[(i + 1) % A.length]; this.box(M.yel, [p[0], .035, p[1]], [q[0], .035, q[1]], .08, .07) }
-    this.targets = st.targets.map((a, i) => this.target(a, i, st)); return this.targets;
+    this.targets = st.targets.map((a, i) => this.target(a, i, st));
+    // stands never move: they join the stage, so one call draws all of one material
+    for (const t of this.targets) { t.g.updateMatrix(); for (const m of [...t.g.children]) if (m.isMesh) { m.updateMatrix(); m.applyMatrix4(t.g.matrix); this.stage.add(m) } }
+    merge(this.stage); this.contact(st); return this.targets;
   }
   target([type, x, z, fx, fz], i, st) {
     const g = new T.Group(), M = this.m, G = this.geo, t = { i, type, x, z, g, steel: type === 'plate' || type === 'popper', holes: [], hitAt: null }; g.position.set(x, 0, z); g.rotation.y = Math.atan2(fx - x, fz - z);
@@ -124,7 +147,7 @@ vec2 nx=NT(wp.zy),ny=NT(wp.xz),nz=NT(wp.xy);vec3 w=normalize(wn);float a=1.-.95*
     else if (type === 'popper') { sw.position.y = .06; add(G.popper, M.steel, [0, 0, 0]); add(new T.BoxGeometry(.5, .05, .4), M.blk, [0, .03, 0], g); t.need = 1; t.h = .72 }
     else { t.y0 = 1.02; sw.position.y = 0; add(G.t, M.brown, [0, t.y0, 0]); if (type === 'ns') { const w = add(G.t, M.white, [0, t.y0 + .4, .013]); w.rotation.z = Math.PI } if (type === 'hc') add(G.hc, M.blk, [0, t.y0, .009]);
       const par = type === 'swing' ? sw : g; for (const q of [-.19, .19]) { add(new T.BoxGeometry(.035, 1.2, .02), M.stick, [q, .63, -.02], par); add(new T.BoxGeometry(.06, .05, .5), M.blk, [q, .05, -.02], g) } add(new T.BoxGeometry(.5, .04, .05), M.blk, [0, .08, 0], g); if (type === 'swing') { t.swing = true; add(new T.BoxGeometry(1.5, .1, .1), M.wood, [0, .3, -.1], g) } t.need = st.per || 2; t.h = type === 'ns' ? t.y0 + .5 : t.y0 + .44 }
-    this.stage.add(g); g.updateMatrixWorld(true); t.inv = new T.Matrix4(); return t;
+    merge(sw); merge(g); this.stage.add(g); g.updateMatrixWorld(true); t.inv = new T.Matrix4(); return t;
   }
   // Everything visible on a target is a function of run time, so live play and replay share it.
   pose(time, swingAt) {

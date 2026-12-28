@@ -7,6 +7,7 @@ import * as A from './audio.js';
 import * as G from './gyro.js';
 import { Post, LOOKS } from './post.js';
 import { FX } from './fx.js';
+import { Governor, Meter } from './perf.js';
 const $ = i => document.getElementById(i), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('standby.' + k)) ?? d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem('standby.' + k, JSON.stringify(v)) } catch (e) {} } };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), damp = (k, dt) => 1 - Math.exp(-k * dt);
 const PTS = { A: 5, C: 3, D: 1, S: 5, M: -10, NS: -10 }, COL = { A: '#3ddc62', S: '#3ddc62', C: '#f2cf3f', D: '#ff9a3c', M: '#ff5146', NS: '#ff5146' }, WORD = { A: 'Alpha', S: 'Steel', C: 'Charlie', D: 'Delta', M: 'Mike', NS: 'No-shoot' };
@@ -35,6 +36,9 @@ function applyQuality() {
 }
 const picSet = () => { store.set('quality', quality); store.set('look', lookI); store.set('calm', calm); picUi() };
 $('gq').onclick = () => { quality = (quality + 1) % 4; picSet(); applyQuality() }; $('glook').onclick = () => { lookI = (lookI + 1) % LOOKS.length; picSet(); post.look(lookI) }; $('gcalm').onclick = () => { calm = !calm; picSet() }; picUi();
+
+const meter = new Meter(R); let stats = store.get('stats', false);
+const statsUi = () => { $('gstat').textContent = stats ? 'Meter: on' : 'Meter: off'; meter.show(stats) }; $('gstat').onclick = () => { stats = !stats; store.set('stats', stats); statsUi() }; statsUi();
 
 // ---------- effects ----------
 const cases = Array.from({ length: 12 }, () => { const m = new T.Mesh(new T.CylinderGeometry(.005, .005, .019, 8), new T.MeshStandardMaterial({ color: 0xc9a24a, metalness: .9, roughness: .3 })); m.visible = false; m.v = V(0, 0, 0); m.life = 0; scene.add(m); return m }); let ci = 0, punch = 0;
@@ -219,12 +223,12 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase(); key[{ arrowup:
 // ---------- loop ----------
 let last = 0;
 function frame(dt) { tNow += dt; if (state === 'menu') { const x = 3, z = 4.2, land = W > H, b = .5 + Math.sin(tNow * .25) * .3; me.update(dt, { x, z, yaw: .95, pitch: 0, vx: 0, vz: 0, mode: 'aim', k: 0 }); const f = V(Math.sin(b), 0, Math.cos(b)); cam.up.set(0, 1, 0); cam.position.set(x, 0, z).addScaledVector(f, land ? 2.7 : 3.4).setY(1.62); if (land) cam.lookAt(x - f.z * 1.0, 1.1, z + f.x * 1.0); else cam.lookAt(x + .16, .96, z) } else if (state === 'replay') replay(dt); else step(dt); fx(dt); world.dome.position.copy(cam.position).setY(0); world.sky.time.value = tNow; if (!window.__skip) post.render(scene, cam, { sun: world.sun, exposure: world.exposure || 1, time: tNow, lamps: sfx.lamps, smokeScene: sfx.smoking ? sfx.smokeScene : null, onDepth: (t, w, h) => sfx.depth(t, w, h) }) }
-// Slow phones: first fewer pixels, then a smaller shadow map. If fewer pixels do not help (a phone locked to 30 fps), sharpness comes back.
-const q = { n: 0, sum: 0, was: 0, full: dpr, step: 0 };
-function tune(raw) { if (q.step > 5 || raw > .4) return; q.sum += raw; if (++q.n < 8 || q.n < 70 && q.sum < 2) return; const a = q.sum / q.n; q.n = q.sum = 0; if (a < .024) { q.was = 0; return } if (q.was && a > q.was * .93) { q.step = 6; if (a < .037) dpr = q.full; if (quality > 1) { quality = 1; picUi(); applyQuality() } layout(); return } if (dpr <= .75) { q.step = 6; return } q.was = a; q.step++; dpr = Math.max(.75, dpr - .35); layout() }
+// Slow phones: fewer pixels a step at a time, then fewer effects. Sharpness comes back when there is room.
+const gov = new Governor(dpr);
+function tune(raw) { const what = gov.frame(raw); if (what === 'dpr') { dpr = gov.dpr; layout() } else if (what === 'effects' && quality > 1) { quality = 1; picUi(); applyQuality() } }
 $('c').addEventListener('webglcontextrestored', () => location.reload());
 document.addEventListener('pointerdown', () => { if (state !== 'load') A.wake() }, true);
-function loop(t) { requestAnimationFrame(loop); if (window.__manual) return; const raw = last ? (t - last) / 1000 : .016; last = t; frame(Math.min(.05, raw)); tune(raw) }
+function loop(t) { requestAnimationFrame(loop); if (window.__manual) return; const raw = last ? (t - last) / 1000 : .016; last = t; meter.begin(); frame(Math.min(.05, raw)); meter.end(raw); tune(raw) }
 if (window.__test) window.__fx = () => sfx, window.__h = height;
 if (window.__test) window.__t = { frame, begin, results, finish, shoot, reload, get run() { return run }, get rep() { return rep }, get state() { return state }, STAGES, setStage, pick, stick, look, get world() { return world }, blocked, aimPoint, done, eye, setAim: v => aimMode = v, setView, R, get me() { return me }, cam };
 load().then(() => { try { sessionStorage.removeItem('standby.re'); sessionStorage.removeItem('standby.up') } catch (e) {} }, e => { console.error(e); window.sbFail(e && e.message || e) });
