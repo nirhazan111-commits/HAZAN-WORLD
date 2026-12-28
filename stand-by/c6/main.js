@@ -4,6 +4,7 @@ import { STAGES } from './stages.js';
 import { World, V, height, cv } from './world.js';
 import { Actor, makePistol, makeHolster, makeMag, RACK_T } from './actor.js';
 import * as A from './audio.js';
+import * as G from './gyro.js';
 const $ = i => document.getElementById(i), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('standby.' + k)) ?? d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem('standby.' + k, JSON.stringify(v)) } catch (e) {} } };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), damp = (k, dt) => 1 - Math.exp(-k * dt);
 const PTS = { A: 5, C: 3, D: 1, S: 5, M: -10, NS: -10 }, COL = { A: '#3ddc62', S: '#3ddc62', C: '#f2cf3f', D: '#ff9a3c', M: '#ff5146', NS: '#ff5146' }, WORD = { A: 'Alpha', S: 'Steel', C: 'Charlie', D: 'Delta', M: 'Mike', NS: 'No-shoot' };
@@ -11,6 +12,15 @@ const CLASSES = [['D', 0, 20], ['C', 40, 46], ['B', 60, 63], ['A', 75, 76], ['M'
 const R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping;
 let dpr = Math.min(devicePixelRatio || 1, 2); const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, .05, 320);
 let W, H, world, me, ro, actors = {}, st = STAGES[0], state = 'load', run = null, rep = null, tNow = 0, who = store.get('who2', 's1'), aimMode = store.get('aim', 1), view = store.get('view', 1), fireSide = store.get('side', 0), sound = store.get('snd', true), best = store.get('best', {}); const AIM = ['Aim: manual', 'Aim: assist', 'Aim: auto'];
+
+// ---------- gyro settings ----------
+let gyro = store.get('gyro', false), gsens = clamp(+store.get('gsens', 1) || 1, .2, 4);
+function gyroUi(note) { $('gyr').textContent = gyro ? 'Gyro: on' : 'Gyro: off'; $('gon').textContent = gyro ? 'On' : 'Off'; $('gon').setAttribute('aria-pressed', gyro); $('gs').value = gsens; $('gsv').textContent = gsens.toFixed(1) + '×'; $('gnote').textContent = note || '' }
+const gyroStart = async () => gyro && G.start(); // from a tap, before anything else is awaited
+async function gyroSet(v) { gyro = v; let note = ''; if (v && !await G.start()) { gyro = false; note = 'The phone did not allow motion sensors.' } if (!gyro) G.stop(); store.set('gyro', gyro); gyroUi(note); if (gyro) setTimeout(() => { if (gyro && !G.turn.seen) gyroUi('No movement from the sensor yet. Turn the phone, or check that it has a gyroscope.') }, 1500) }
+$('gyr').onclick = () => { gyroUi(); $('gyro').hidden = false; gyroStart() }; $('gok').onclick = () => { $('gyro').hidden = true };
+$('gon').onclick = () => gyroSet(!gyro); $('gs').oninput = () => { gsens = +$('gs').value; store.set('gsens', gsens); gyroUi() };
+gyroUi(); if (gyro && !window.DeviceOrientationEvent?.requestPermission) G.start();
 
 // ---------- effects ----------
 const glowTex = cv(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,252,235,1)'); r.addColorStop(.3, 'rgba(255,205,110,.6)'); r.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128) });
@@ -44,8 +54,8 @@ function toMenu() { state = 'menu'; setFov(58); for (const k in actors) actors[k
 function cards() { $('cards').innerHTML = STAGES.map((s, i) => `<button data-i="${i}" aria-pressed="${s === st}"><b>${s.name}</b><span>${s.blurb}</span><em>${best[s.id] ? `Best ${best[s.id].hf.toFixed(2)} HF, class ${best[s.id].cls}` : 'Not shot yet'}</em></button>`).join('') }
 $('cards').onclick = e => { const b = e.target.closest('button'); if (!b) return; setStage(STAGES[b.dataset.i]); [...$('cards').children].forEach(c => c.setAttribute('aria-pressed', c === b)); b.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }) };
 $('who').onclick = e => { const w = e.target.dataset.w; if (w) pick(w) }; $('aim').onclick = () => { aimMode = (aimMode + 1) % 3; store.set('aim', aimMode); $('aim').textContent = AIM[aimMode] }; $('vw').onclick = $('eye').onclick = () => setView(1 - view); $('hlp').onclick = () => { $('help').hidden = false; $('ok').onclick = () => { $('help').hidden = true } }; $('snd').onclick = () => { sound = !sound; store.set('snd', sound); A.setOn(sound); $('snd').textContent = sound ? 'Sound on' : 'Sound off' }; A.setOn(sound);
-$('go').onclick = async () => { await A.unlock(); if (!store.get('help', false)) { $('help').hidden = false; $('ok').onclick = () => { store.set('help', true); $('help').hidden = true; begin() } } else begin() };
-$('again').onclick = async () => { await A.unlock(); begin(false) }; $('back').onclick = () => toMenu(); $('quit').onclick = () => toMenu(); $('fin').onclick = () => run && state === 'run' && finish();
+$('go').onclick = async () => { gyroStart(); await A.unlock(); if (!store.get('help', false)) { $('help').hidden = false; $('ok').onclick = () => { store.set('help', true); $('help').hidden = true; begin() } } else begin() };
+$('again').onclick = async () => { gyroStart(); await A.unlock(); begin(false) }; $('back').onclick = () => toMenu(); $('quit').onclick = () => toMenu(); $('fin').onclick = () => run && state === 'run' && finish();
 
 // ---------- the run ----------
 function begin(full = true) {
@@ -93,7 +103,7 @@ function step(dt) {
   run.clock += dt; while (run.script?.length && run.clock >= run.script[0][0]) run.script.shift()[1](); if (state !== 'pre' && state !== 'run' && state !== 'clear') return; const live = state === 'run'; if (live) run.t += dt;
   run.cool -= dt; run.kp *= Math.exp(-9 * dt); run.ky *= Math.exp(-9 * dt);
   // aim
-  const o = eye(); if (state !== 'clear') { let fr = 1; const tg = target; if (aimMode && tg) fr = .7; const sens = .0036 * (W > H ? 1 : 1.12); run.yaw -= look.x * sens * fr; run.pitch = clamp(run.pitch - look.y * sens * fr, -.55, .5); if (aimMode && live) assist(dt, Math.hypot(look.x, look.y)) } look.x = look.y = 0;
+  const o = eye(); if (state !== 'clear') { let fr = 1; const tg = target; if (aimMode && tg) fr = .7; const sens = .0036 * (W > H ? 1 : 1.12); run.yaw -= look.x * sens * fr; run.pitch = clamp(run.pitch - look.y * sens * fr, -.55, .5); const gy = gyro ? G.turn.yaw * gsens : 0, gp = gyro ? G.turn.pitch * gsens : 0, gm = Math.hypot(gy, gp); run.yaw += gy * fr; run.pitch = clamp(run.pitch + gp * fr, -.55, .5); if (aimMode && live) assist(dt, Math.hypot(look.x, look.y) + (gm > .004 ? gm / .0036 : 0)) /* a steady hand is not "moving" */ } look.x = look.y = 0; G.clear();
   // move
   let ix = stick.x + (key.d ? 1 : 0) - (key.a ? 1 : 0), iy = stick.y + (key.w ? 1 : 0) - (key.s ? 1 : 0), m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; m = 1 } const fx_ = Math.sin(run.yaw), fz = Math.cos(run.yaw), top = live ? (run.mode === 'aim' && run.fireT > 0 ? 3 : 4.7) : 0; const tx = (fx_ * iy - fz * ix) * top, tz = (fz * iy + fx_ * ix) * top, k = damp(m > .05 ? 7 : 11, dt); run.vx += (tx - run.vx) * k; run.vz += (tz - run.vz) * k; run.fireT = (run.fireT || 0) - dt; slideMove(run.vx * dt, run.vz * dt, dt); const sp = Math.hypot(run.vx, run.vz);
   // modes
