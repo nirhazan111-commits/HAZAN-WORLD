@@ -77,7 +77,7 @@ export class Actor {
       this.F[s] = { lu: u.length(), lf: f.length(), up: basis(u, n).invert(), fo: basis(f, n).invert(), ha: basis(k, a).invert(), pole: el };
       const t = P[s+' Calf'].clone().sub(P[s+' Thigh']), c = P[s+' Foot'].clone().sub(P[s+' Calf']); Object.assign(this.F[s], { lt: t.length(), lc: c.length(), th: basis(t, Z).invert(), ca: basis(c, Z).invert() }) }
     this.gun = pistol; if (pistol) { this.g.add(pistol); this.mag = makeMag(tx); this.g.add(this.mag) } this.fe = V(0, 0, 0); this.hol = holster; if (holster) this.g.add(holster);
-    this.ph = 0; this.sp = 0; this.kick = 0; this.hipYaw = 0; this.cr = 0; this.lean = 0; this.L = { p: V(.3,.85,.08), f: V(0,-1,.2), u: V(0,.2,1), c: .3 }; this.R = { p: V(-.3,.85,.08), f: V(0,-1,.2), u: V(0,.2,1), c: .3 }; this.gq = new T.Quaternion(); this.gp = V(-.2,.86,-.02); this.slide = 0; this.pitch = 0; this.vl = V(0,0,0); this.onStep = null; this.t = 0;
+    this.ph = 0; this.sp = 0; this.kick = 0; this.hipYaw = 0; this.cr = 0; this.lean = 0; this.L = { p: V(.3,.85,.08), f: V(0,-1,.2), u: V(0,.2,1), c: .3 }; this.R = { p: V(-.3,.85,.08), f: V(0,-1,.2), u: V(0,.2,1), c: .3 }; this.gq = new T.Quaternion(); this.gp = V(-.2,.86,-.02); this.slide = 0; this.pitch = 0; this.kb = [0, 0]; this.ku = [0, 0]; this.ky = [0, 0]; this.kr = [0, 0]; this.last = -9; this.vl = V(0,0,0); this.onStep = null; this.t = 0;
   }
   // targets for hands by mode. s.k = progress 0..1 where a mode has a timeline
   hands(s) {
@@ -94,7 +94,7 @@ export class Actor {
     const put = (p, f, u, c, a, g = 0) => { L.p.lerp(p, a); L.f.normalize().lerp(f, a); L.u.normalize().lerp(u, a); L.c += (c - L.c) * a; L.g = (L.g || 0) * (1 - a) + a * g };
     if (s.mode === 'aim' || s.mode === 'reload' || s.mode === 'rack') {
       const dur = RACK_T, t = k * dur, on = s.mode !== 'aim', back = on ? S(t, 1.5, dur - .06) : 0, rl = on ? S(t, 0, .17) * (1 - back) : 0, rk = on ? S(t, .82, 1.06) : 0, up0 = on ? 1 - S(t, .16, .32) : 0;
-      const p = eye.clone().addScaledVector(aim, .43 - .045 * this.kick); gd = aim.clone().addScaledVector(up, .12 * this.kick).normalize(); gu = up.clone();
+      const p = eye.clone().addScaledVector(aim, .43 - .034 * this.kick - this.kb[0]); gd = aim.clone().addScaledVector(up, .06 * this.kick + this.ku[0]).normalize(); gd.x += this.ky[0] * Math.cos(this.pitch); gd.normalize(); gu = up.clone(); gu.x += this.kr[0]; gu.normalize();
       if (on) { // the pistol swings across the body, left side to the eye
         const d1 = aim.clone().multiplyScalar(.34 + .3 * rk).addScaledVector(up, .4 + .5 * up0 + .28 * rk).add(V(.86 - .1 * up0 - .24 * rk, 0, 0)).normalize(), u1 = up.clone().addScaledVector(aim, -.5 + .1 * rk).add(V(-.1, 0, 0)); u1.addScaledVector(d1, -u1.dot(d1)).normalize();
         gd.lerp(d1, rl).normalize(); gu.lerp(u1, rl); gu.addScaledVector(gd, -gu.dot(gd)).normalize();
@@ -117,7 +117,7 @@ export class Actor {
   update(dt, s) {
     this.t += dt; const g = this.g; g.position.set(s.x, s.y || 0, s.z); g.rotation.y = s.yaw;
     const c = Math.cos(s.yaw), si = Math.sin(s.yaw), lx = s.vx * c - s.vz * si, lz = s.vx * si + s.vz * c, k = damp(12, dt); this.vl.x += (lx - this.vl.x) * k; this.vl.z += (lz - this.vl.z) * k;
-    const sp = Math.hypot(this.vl.x, this.vl.z), mv = Math.min(1, sp / 1.2), run = Math.min(1, Math.max(0, (sp - 1.5) / 2.5)); this.kick *= Math.exp(-14 * dt); this.pitch = s.pitch;
+    const sp = Math.hypot(this.vl.x, this.vl.z), mv = Math.min(1, sp / 1.2), run = Math.min(1, Math.max(0, (sp - 1.5) / 2.5)); this.kick *= Math.exp(-14 * dt); this.springs(Math.min(dt, .05)); this.pitch = s.pitch;
     const stride = .55 + .24 * sp, old = this.ph; this.ph = (this.ph + dt * sp / stride / 1.0 * .5) % 1; if (sp > .5 && this.onStep && (Math.floor(old * 2) !== Math.floor(this.ph * 2))) this.onStep(sp);
     let my = 0; if (sp > .3) { my = Math.atan2(this.vl.x, this.vl.z); if (my > 1.75) my -= Math.PI; if (my < -1.75) my += Math.PI; my = Math.max(-1, Math.min(1, my * .62)) * mv } this.hipYaw += (my - this.hipYaw) * damp(9, dt);
     const armed = ['aim','reload','rack','draw','low'].includes(s.mode); const wcr = (armed ? .055 : .008) + .05 * mv + .05 * run; this.cr += (wcr - this.cr) * damp(9, dt); this.lean += (((armed ? .1 : 0) + .12 * run) - this.lean) * damp(8, dt);
@@ -165,5 +165,9 @@ export class Actor {
   setFP(on) { if (this.isFP === on) return; this.isFP = on; this.body.traverse(o => { if (o.isMesh) { const m = o.material; m.side0 ??= m.side; m.side = on ? T.FrontSide : m.side0; m.shadowSide = T.DoubleSide; m.needsUpdate = true } }) }
   // reflex dot: where the bore line through the camera crosses the window
   setDot(p) { const d = this.gun.dot; if (!p) { d.position.set(0, SIGHT, .0385); d.visible = true; return } this.g.updateMatrixWorld(true); const q = this.gun.optic.worldToLocal(p.clone()); d.position.set(q.x, q.y, .0385); d.visible = Math.abs(q.x) < .0132 && Math.abs(q.y - SIGHT) < .0112 }
+  // recoil, for the picture only: a jolt that is gone by the next shot, and springs for back, up, side and roll.
+  // The first shot of a string hits hardest.
+  fire() { const k = this.t - this.last > .35 ? 1.3 : .86; this.last = this.t; this.kick = 1; this.kb[1] += .3 * k; this.ku[1] += .55 * k; this.ky[1] += (Math.random() - .5) * .5 * k; this.kr[1] += (Math.random() - .5) * 1.6 * k }
+  springs(dt) { for (const s of [this.kb, this.ku, this.ky, this.kr]) for (let i = 0, h = dt / 3; i < 3; i++) { s[1] += (-260 * s[0] - 21 * s[1]) * h; s[0] += s[1] * h } }
   muzzle() { this.g.updateMatrixWorld(true); return this.gun.localToWorld(this.gun.muzzle.clone()) }
 }

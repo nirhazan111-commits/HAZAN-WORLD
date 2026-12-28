@@ -6,17 +6,46 @@ const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g 
 const fbm = (x, y, o = 5) => { let a = .5, s = 0; for (let k = 0; k < o; k++) { s += a * vn(x, y); x = x * 2.03 + 17; y = y * 2.03 + 9; a *= .5 } return s };
 export const height = (x, z) => { const b = Math.max(-z - 18.5 + 1.6 * vn(x * .25, 3), -x - 9.5 + 1.2 * vn(z * .25, 8), x - 15 + vn(z * .25, 18)); if (b < 0) return .03 * fbm(x, z); const t = Math.min(1, b / 7.5), top = 7.2 + 1.5 * vn(x * .16 + 3, z * .16); return top * (t * t * (3 - 2 * t) * .55 + t * .45) + (fbm(x * .55, z * .55) - .48) * 2.1 * Math.min(1, b / 2) + (fbm(x * 2, z * 2, 4) - .48) * .5 * Math.min(1, b) };
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = T.RepeatWrapping; return t };
+// sun: color, power, direction. sky: horizon, middle, top. cloud: how much of the sky it covers
 const THEMES = {
-  forest: { sky: [.30, .62, 1, [235,245,264]], fog: 0x59626a, fn: 14, ff: 78, hemi: [0xc8d6e6, 0x4a3a2a, 1.0], sun: [0xfff0e0, 2.2, -7, 17, 7], tint: [1, .97, .95], grass: 1, wet: 1, tree: 0x94a08f, exp: 1.42 },
-  range:  { sky: [.42, .5, 1, [240,248,262]], fog: 0x8a96a0, fn: 22, ff: 110, hemi: [0xd8e4f0, 0x55493a, 1.15], sun: [0xfff2dc, 2.9, 8, 15, 5], tint: [1.02, 1.0, .9], grass: 1, wet: .35, tree: 0xc6d0b4, exp: 1.35 },
-  desert: { sky: [.55, .18, .7, [205,226,262]], fog: 0xb9a78c, fn: 25, ff: 120, hemi: [0xdfe9f5, 0x8a6a48, 1.1], sun: [0xffe6bd, 4.2, -8, 13, 6], tint: [1.65, 1.36, 1.02], grass: .25, wet: 0, tree: 0xb9b48c, exp: 1.15 },
-  dusk:   { sky: [.22, .5, .5, [238,215,214]], fog: 0x4a4350, fn: 16, ff: 80, hemi: [0x9aa6d0, 0x3a2c2a, .75], sun: [0xffc797, 2.5, -14, 8, 3], tint: [.86, .93, 1.02], grass: .8, wet: .9, tree: 0x857f78, exp: 1.5 } };
+  forest: { sky: [[.74,.87,.93],[.46,.70,.90],[.24,.47,.78]], cloud: .55, fog: 0xaac6d4, fn: 24, ff: 190, hemi: [0xcfdff0, 0x8f8a62, 1.7], sun: [0xffe6c0, 3.4, -22, 46, 30], tint: [1.3, 1.27, 1.18], grass: 1, wet: .8, tree: 0xf0ffe0, exp: 1.6 },
+  range:  { sky: [[.80,.905,.95],[.50,.745,.925],[.27,.53,.83]], cloud: .42, fog: 0xb4d2e4, fn: 30, ff: 220, hemi: [0xcfdff0, 0xb0a071, 1.8], sun: [0xffe6c0, 2.85, 38, 52, 24], tint: [1.3, 1.26, 1.14], grass: 1, wet: .25, tree: 0xffffec, exp: 1.55 },
+  desert: { sky: [[.88,.90,.88],[.56,.74,.90],[.30,.52,.80]], cloud: .18, fog: 0xd6cdb4, fn: 34, ff: 260, hemi: [0xd8e6f4, 0xb89468, 1.5], sun: [0xffdfb0, 3.4, -28, 40, 22], tint: [1.75, 1.52, 1.2], grass: .25, wet: 0, tree: 0xd0c8a0, exp: 1.2 },
+  dusk:   { sky: [[1.0,.66,.42],[.62,.50,.66],[.20,.24,.46]], cloud: .5, fog: 0xa8949c, fn: 24, ff: 180, hemi: [0xa8b0e0, 0x7a5a48, 1.25], sun: [0xffbc88, 3.0, -40, 24, 12], tint: [1.2, 1.17, 1.22], grass: .8, wet: .9, tree: 0xd8b8a0, exp: 1.65 } };
+
+// fog grows softly and stops at 94%
+T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+  float fogFactor = .94 * (1. - exp(-max(vFogDepth - fogNear, 0.) / (fogFar - fogNear) * 2.6));
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
+#endif`;
+
+const SKY_V = 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const SKY_F = `varying vec3 d;uniform sampler2D clouds;uniform vec3 low,mid,top,sunDir,sunCol;uniform float cover,time;
+void main(){
+  vec3 r=normalize(d);float h=max(r.y,0.);
+  vec3 c=mix(low,mid,smoothstep(0.,.22,h));c=mix(c,top,smoothstep(.22,.85,h));
+  float s=max(dot(r,sunDir),0.);c+=sunCol*(pow(s,900.)*14.+pow(s,60.)*.22+pow(s,7.)*.1);
+  vec2 uv=vec2(atan(r.z,r.x)/6.2832+.5+time*.0015,1.-clamp(h*1.6,0.,1.));
+  vec2 m=texture2D(clouds,uv).rg;float k=smoothstep(1.-cover,1.-cover+.28,m.r)*smoothstep(.01,.09,h);
+  vec3 cl=mix(mid*.55+low*.35,vec3(1.08,1.05,1.0)*(.55+.45*sunCol),m.g);c=mix(c,cl,k*.95);
+  gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+// cumulus painted once into a panorama: red is how much cloud, green is how lit
+function cloudMap() {
+  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H);
+  const f = (x, y) => { const a = x / W * 6.2832, el = (1 - y / H) * .62, k = 2.2 / (Math.sin(el) + .2); return fbm(Math.cos(a) * k + 31, Math.sin(a) * k + 17 + el * 3, 5) };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const n = f(x, y), i = (y * W + x) * 4; im.data[i] = Math.max(0, Math.min(1, (n - .28) * 2.3)) * 255; im.data[i + 1] = Math.max(0, Math.min(1, .55 + (n - f(x + 3, y - 5)) * 5)) * 255; im.data[i + 3] = 255 }
+  g.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; return t;
+}
 
 export class World {
   constructor(R, scene, tex, props) {
-    this.R = R; this.S = scene; this.tex = tex; this.props = props; this.stage = new T.Group(); scene.add(this.stage); this.pm = new T.PMREMGenerator(R); this.skies = {};
-    this.dome = new T.Mesh(new T.SphereGeometry(150, 40, 20), new T.MeshBasicMaterial({ side: T.BackSide, fog: false })); scene.add(this.dome);
-    this.hemi = new T.HemisphereLight(); scene.add(this.hemi); const s = this.sun = new T.DirectionalLight(); scene.add(s, s.target); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); Object.assign(s.shadow.camera, { left: -13, right: 13, top: 12, bottom: -13, near: 1, far: 50 }); s.shadow.radius = 4; s.shadow.bias = -.0007; s.shadow.normalBias = .025;
+    this.R = R; this.S = scene; this.tex = tex; this.props = props; this.stage = new T.Group(); scene.add(this.stage); this.pm = new T.PMREMGenerator(R);
+    const v3 = () => ({ value: new T.Vector3() }); this.sky = { clouds: { value: cloudMap() }, low: v3(), mid: v3(), top: v3(), sunDir: v3(), sunCol: v3(), cover: { value: .4 }, time: { value: 0 } };
+    this.dome = new T.Mesh(new T.SphereGeometry(150, 32, 16), new T.ShaderMaterial({ vertexShader: SKY_V, fragmentShader: SKY_F, uniforms: this.sky, side: T.BackSide, depthWrite: false })); scene.add(this.dome);
+    this.hemi = new T.HemisphereLight(); scene.add(this.hemi); const s = this.sun = new T.DirectionalLight(); scene.add(s, s.target); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); Object.assign(s.shadow.camera, { left: -13, right: 13, top: 12, bottom: -13, near: 1, far: 50 }); s.shadow.radius = 4; s.shadow.bias = -.0006; s.shadow.normalBias = .05;
     this.u = { tint: { value: V(1,1,1) }, wet: { value: 1 }, grs: { value: 1 } };
     this.terrain(); this.nature(); this.mats();
   }
@@ -65,9 +94,20 @@ vec2 nx=NT(wp.zy),ny=NT(wp.xz),nz=NT(wp.xy);vec3 w=normalize(wn);float a=1.-.95*
     const ps = new T.Shape(); ps.moveTo(-.13, 0); ps.lineTo(-.13, .5); ps.lineTo(-.06, .72); ps.absarc(0, .82, .13, Math.PI * 1.32, Math.PI * -.32, true); ps.lineTo(.06, .72); ps.lineTo(.13, .5); ps.lineTo(.13, 0); this.geo.popper = ex(ps, .012);
   }
   theme(n) {
-    const t = THEMES[n]; if (!this.skies[n]) { const [b, amp, , rgb] = t.sky, off = n.length * 7; this.skies[n] = cv(640, 320, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = x / w * 6.283, e = y / h, el = Math.max(0, .5 - e) * 3.1416, k = 2.6 * Math.cos(el) / (Math.sin(el) + .22), ca = Math.cos(a) * k, sa = Math.sin(a) * k, n1 = fbm(ca + 20 + off, sa + 20, 6), n2_ = fbm(ca * 2.3 + 50, sa * 2.3 + 50, 5); let v = b + amp * (n1 - .45) + amp * .55 * (n2_ - .48); v += Math.max(0, e - .3) * .9; v = Math.min(.95, Math.max(.1, v)); const i = (y * w + x) * 4, wm = n === 'dusk' ? Math.max(0, e - .28) * 2.6 : 0; im.data[i] = v * rgb[0] * (1 + wm * .45); im.data[i + 1] = v * rgb[1] * (1 + wm * .1); im.data[i + 2] = v * rgb[2] * (1 - wm * .35); im.data[i + 3] = 255 } g.putImageData(im, 0, 0) }) }
-    this.dome.material.map = this.skies[n]; this.dome.material.needsUpdate = true; const s2 = new T.Scene(); s2.add(new T.Mesh(this.dome.geometry, new T.MeshBasicMaterial({ map: this.skies[n], side: T.BackSide }))); this.env?.dispose(); this.env = this.pm.fromScene(s2, .03); this.S.environment = this.env.texture; this.S.environmentIntensity = .9;
-    this.S.fog = new T.Fog(t.fog, t.fn, t.ff); this.hemi.color.set(t.hemi[0]); this.hemi.groundColor.set(t.hemi[1]); this.hemi.intensity = t.hemi[2]; this.sun.color.set(t.sun[0]); this.sun.intensity = t.sun[1]; this.sun.position.set(3 + t.sun[2], t.sun[3], -6 + t.sun[4]); this.sun.target.position.set(3, 0, -6); this.u.tint.value.set(...t.tint); this.u.wet.value = t.wet; this.u.grs.value = t.grass; this.tm.color.set(t.tree); this.grass.forEach(g => { g.visible = n !== 'desert' }); this.trees.forEach(g => { g.visible = n !== 'desert' }); this.R.toneMappingExposure = t.exp;
+    const t = THEMES[n], U = this.sky, dir = U.sunDir.value.set(t.sun[2], t.sun[3], t.sun[4]).normalize();
+    U.low.value.set(...t.sky[0]); U.mid.value.set(...t.sky[1]); U.top.value.set(...t.sky[2]); U.cover.value = t.cloud; const c = new T.Color(t.sun[0]); U.sunCol.value.set(c.r, c.g, c.b);
+    const s2 = new T.Scene(); s2.add(new T.Mesh(this.dome.geometry, this.dome.material)); this.env?.dispose(); this.env = this.pm.fromScene(s2, .02); this.S.environment = this.env.texture; this.S.environmentIntensity = .42;
+    this.S.fog = new T.Fog(t.fog, t.fn, t.ff); this.hemi.color.set(t.hemi[0]); this.hemi.groundColor.set(t.hemi[1]); this.hemi.intensity = t.hemi[2]; this.sun.color.set(t.sun[0]); this.sun.intensity = t.sun[1]; this.sun.position.set(3, 0, -6).addScaledVector(dir, 24); this.sun.target.position.set(3, 0, -6); this.u.tint.value.set(...t.tint); this.u.wet.value = t.wet; this.u.grs.value = t.grass; this.tm.color.set(t.tree); this.grass.forEach(g => { g.visible = n !== 'desert' }); this.trees.forEach(g => { g.visible = n !== 'desert' }); this.exposure = t.exp; this.R.toneMappingExposure = t.exp; this.look = t;
+  }
+  // what the ground is made of at a point, the same rules the ground shader paints with
+  surface(x, z) {
+    const y = height(x, z), t = this.look, fr = v => v - Math.floor(v);
+    const h2 = (a, b) => { let px = fr(a * .1031), py = fr(b * .1130); const d = px * (py + 33.33) + py * (px + 33.33); px += d; py += d; return fr((px + py) * px * 17) };
+    const n2 = (a, b) => { const i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (h2(i, j) * (1 - u) + h2(i + 1, j) * u) * (1 - v) + (h2(i, j + 1) * (1 - u) + h2(i + 1, j + 1) * u) * v };
+    const fb = (a, b) => { a += 40; b += 40; return .53 * n2(a, b) + .27 * n2(a * 2.1 + 3, b * 2.1 + 3) + .14 * n2(a * 4.3 + 7, b * 4.3 + 7) };
+    const normal = V(height(x - .12, z) - height(x + .12, z), .24, height(x, z - .12) - height(x, z + .12)).normalize();
+    let mat = 'soil'; if (t.wet * (y < .12 ? 1 : 0) * (fb(x * .55 + 11, z * .55 + 11) > .59 ? 1 : 0) > .5) mat = 'water'; else if (t.grass > .5 && y > 3.6 && fb(x * 1.7 + y, z * 1.7 + y) > .4) mat = 'grass'; else if (y > .5 && normal.y < .72) mat = 'stone';
+    return { mat, normal };
   }
   box(m, a, b, w, h) { const A = V(...a), B = V(...b), l = A.distanceTo(B), g = new T.BoxGeometry(l, h, w), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * l * 1.2 + hs(l, i >> 2)); const e = new T.Mesh(g, m); e.position.copy(A).lerp(B, .5); e.quaternion.setFromUnitVectors(V(1, 0, 0), B.sub(A).normalize()); e.castShadow = e.receiveShadow = true; this.stage.add(e) }
   build(st) {
