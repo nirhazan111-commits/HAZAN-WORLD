@@ -17,13 +17,13 @@ let dpr = Math.min(devicePixelRatio || 1, 2); const scene = new T.Scene(), cam =
 let W, H, world, me, ro, actors = {}, st = STAGES[0], state = 'load', run = null, rep = null, tNow = 0, who = store.get('who2', 's1'), aimMode = store.get('aim', 1), view = store.get('view', 1), fireSide = store.get('side', 0), sound = store.get('snd', true), best = store.get('best', {}); const AIM = ['Aim: manual', 'Aim: assist', 'Aim: auto'];
 
 // ---------- gyro settings ----------
-let gyro = store.get('gyro', false), gsens = clamp(+store.get('gsens', 1) || 1, .2, 6);
+let gyro = store.get('gyro', false), gsens = clamp(+store.get('gsens2', 1) || 1, .2, 3);
 function gyroUi(note) { $('gon').textContent = gyro ? 'On' : 'Off'; $('gon').setAttribute('aria-pressed', gyro); $('gs').value = gsens; $('gsv').textContent = gsens.toFixed(1) + '×'; $('gnote').textContent = note || '' }
 const gyroStart = async () => gyro && G.start(); // from a tap, before anything else is awaited
 async function gyroSet(v) { gyro = v; let note = ''; if (v && !await G.start()) { gyro = false; note = 'The phone did not allow motion sensors.' } if (!gyro) G.stop(); store.set('gyro', gyro); gyroUi(note); if (gyro) setTimeout(() => { if (gyro && !G.turn.seen) gyroUi('No movement from the sensor yet. Turn the phone, or check that it has a gyroscope.') }, 1500) }
 $('gyr').onclick = () => { gyroUi(); $('gyro').hidden = false; gyroStart() }; $('gok').onclick = () => { $('gyro').hidden = true };
-$('gon').onclick = () => gyroSet(!gyro); $('gs').oninput = () => { gsens = +$('gs').value; store.set('gsens', gsens); gyroUi() };
-gyroUi(); if (gyro && !window.DeviceOrientationEvent?.requestPermission) G.start();
+$('gon').onclick = () => gyroSet(!gyro); $('gs').oninput = () => { gsens = +$('gs').value; store.set('gsens2', gsens); gyroUi() };
+gyroUi(); if (gyro && !window.DeviceMotionEvent?.requestPermission) G.start();
 
 // ---------- picture settings ----------
 const QUALITY = ['Low', 'Medium', 'High', 'Ultra'];

@@ -1,33 +1,34 @@
-// Aiming by turning the phone. deviceorientation is turned into a quaternion and each new reading is compared
-// with the one before it, so only the movement of the phone counts, however it is held.
-import { Quaternion, Euler, Vector3, MathUtils } from '../three.module.min.js';
-const q = new Quaternion(), prev = new Quaternion(), d = new Quaternion(), e = new Euler(), up = new Vector3();
-let has = false, on = false, angle = 0;
+// Aiming by turning the phone. The gyroscope's turning speed (devicemotion) is added up, so only movement counts,
+// however the phone is held.
+const DEG = Math.PI / 180;
+const BASE = 2;          // the view turns twice as far as the phone, at sensitivity 1
+const NOISE = 1.2 * DEG; // speeds below this fade out, so a still hand does not drift
+// iOS reports gravity with the opposite sign to Android
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+let on = false, last = 0;
 export const turn = { yaw: 0, pitch: 0, seen: false };
-export function read(ev) {
-  if (ev.alpha == null || ev.beta == null || ev.gamma == null) return;
-  const r = MathUtils.degToRad, a = screen.orientation?.angle ?? window.orientation ?? 0;
-  q.setFromEuler(e.set(r(ev.beta), r(ev.gamma), r(ev.alpha), 'ZXY'));
-  if (has && a === angle) {
-    d.copy(prev).invert().multiply(q); if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w);
-    const x = 2 * d.x, y = 2 * d.y, z = 2 * d.z;
-    if (Math.hypot(x, y, z) < .5) { // a bigger step is a gap in the readings, not a hand
-      up.set(0, 0, 1).applyQuaternion(d.copy(q).invert()); // the sky, as the phone sees it
-      turn.yaw += x * up.x + y * up.y + z * up.z;          // left and right: around the vertical
-      turn.pitch += x * Math.cos(r(a)) - y * Math.sin(r(a)); // up and down: around the screen's side to side axis
-      turn.seen = true;
-    }
+function read(ev) {
+  const r = ev.rotationRate; if (!r || r.alpha == null || r.beta == null || r.gamma == null) return;
+  const dt = last ? Math.min(.05, (ev.timeStamp - last) / 1000) : 0; last = ev.timeStamp; if (dt <= 0) return;
+  // alpha, beta, gamma are the speeds about the phone's x, y, z axes. Turn them to the screen's axes.
+  const a = (screen.orientation?.angle ?? window.orientation ?? 0) * DEG, c = Math.cos(a), s = Math.sin(a);
+  const x = r.alpha * DEG, y = r.beta * DEG, z = r.gamma * DEG, aboutRight = x * c - y * s, aboutUp = x * s + y * c;
+  let yaw = aboutUp;
+  const g = ev.accelerationIncludingGravity;
+  if (g && g.x != null && g.y != null && g.z != null) {
+    const k = IOS ? -1 : 1, len = Math.hypot(g.x, g.y, g.z);
+    // turn around the real vertical, so it feels the same however far back the phone is tilted
+    if (len > 1) { const w = k * (aboutUp * (g.x * s + g.y * c) + z * g.z) / len; yaw = Math.sign(w) * Math.min(Math.abs(w) * 1.41, Math.hypot(aboutUp, z)) }
   }
-  prev.copy(q); has = true; angle = a;
+  const f = BASE * Math.min(1, Math.hypot(yaw, aboutRight) / NOISE) * dt;
+  turn.yaw += yaw * f; turn.pitch += aboutRight * f; turn.seen = true;
 }
 export const clear = () => { turn.yaw = turn.pitch = 0 };
 // iPhones ask the player first, and only from a tap, so call this straight from a click
 export async function start() {
-  if (!window.DeviceOrientationEvent) return false;
-  if (DeviceOrientationEvent.requestPermission) {
-    try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') return false } catch (err) { return false }
-  }
-  if (!on) { on = true; has = false; addEventListener('deviceorientation', read) }
+  const M = window.DeviceMotionEvent; if (!M) return false;
+  if (M.requestPermission) { try { if (await M.requestPermission() !== 'granted') return false } catch (err) { return false } }
+  if (!on) { on = true; last = 0; addEventListener('devicemotion', read) }
   return true;
 }
-export function stop() { on = false; has = false; turn.seen = false; clear(); removeEventListener('deviceorientation', read) }
+export function stop() { on = false; last = 0; turn.seen = false; clear(); removeEventListener('devicemotion', read) }
