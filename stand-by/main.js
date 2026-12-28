@@ -33,8 +33,9 @@ async function load() {
 }
 function setStage(s) { st = s; world.build(s); buildMark() }
 function pick(w) { who = w; store.set('who2', w); for (const k in actors) actors[k].g.visible = false; me = actors[w]; ro = actors[w === 's2' ? 'r3' : 'r2']; me.g.visible = true; ro.g.visible = state !== 'menu' && state !== 'load'; document.querySelectorAll('#who button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)) }
-let SL = 0; const nx = () => 98 + SL;
-function resize() { W = innerWidth; H = innerHeight; SL = $('sl').offsetWidth; layout(); if (stick.id === null) home() }
+// K: size of every control, 1 on a large phone and down to .62 on a small one
+let SL = 0, K = 1; const nx = () => 98 * K + SL;
+function resize() { W = innerWidth; H = innerHeight; SL = $('sl').offsetWidth; K = clamp(W > H ? Math.min(H / 430, W / 900) : Math.min(W / 430, H / 900), .62, 1); document.documentElement.style.setProperty('--k', K.toFixed(3)); layout(); if (stick.id === null) home() }
 function layout() { const h = state === 'replay' ? H - $('pan').offsetHeight : H; R.setPixelRatio(dpr); R.setSize(W, h); cam.aspect = W / h; cam.updateProjectionMatrix(); vh = h } let vh = innerHeight; addEventListener('resize', resize);
 
 // ---------- menu ----------
@@ -144,11 +145,11 @@ function mapCam() { if (rep.mc && rep.mc.w === W && rep.mc.h === vh) return rep.
 
 // ---------- input ----------
 const stick = { x: 0, y: 0, id: null, bx: 0, by: 0 }, look = { x: 0, y: 0, id: null, lx: 0, ly: 0 }, key = {};
-const home = () => { const y = H - 118, x = nx(); stick.bx = x; stick.by = y; knob(x, y) }, knob = (x, y) => { $('base').style.transform = `translate(${stick.bx}px,${stick.by}px)`; $('knob').style.transform = `translate(${x}px,${y}px)` };
-$('touch').addEventListener('pointerdown', e => { if (state === 'clear' && run.clock > 1) { results(); return } if (state !== 'run' && state !== 'pre') return; e.preventDefault(); if (e.pointerType === 'mouse') { if (e.button === 0) { fire(); look.id = e.pointerId; look.lx = e.clientX; look.ly = e.clientY } return } if (stick.id === null && Math.hypot(e.clientX - nx(), e.clientY - (H - 118)) < 104) { stick.id = e.pointerId; stick.bx = clamp(e.clientX, 72 + SL, 130 + SL); stick.by = clamp(e.clientY, H - 150, H - 80); stickMove(e) } else if (look.id === null) grab(e) });
+const home = () => { const y = H - 118 * K, x = nx(); stick.bx = x; stick.by = y; knob(x, y) }, knob = (x, y) => { $('base').style.transform = `translate(${stick.bx}px,${stick.by}px)`; $('knob').style.transform = `translate(${x}px,${y}px)` };
+$('touch').addEventListener('pointerdown', e => { if (state === 'clear' && run.clock > 1) { results(); return } if (state !== 'run' && state !== 'pre') return; e.preventDefault(); if (e.pointerType === 'mouse') { if (e.button === 0) { fire(); look.id = e.pointerId; look.lx = e.clientX; look.ly = e.clientY } return } if (stick.id === null && Math.hypot(e.clientX - nx(), e.clientY - (H - 118 * K)) < 104 * K) { stick.id = e.pointerId; stick.bx = clamp(e.clientX, 72 * K + SL, 130 * K + SL); stick.by = clamp(e.clientY, H - 150 * K, H - 80 * K); stickMove(e) } else if (look.id === null) grab(e) });
 // aiming finger: it never touches the stick. With the fire button on the left, a quick tap while moving also fires
 const grab = e => { look.id = e.pointerId; look.lx = look.x0 = e.clientX; look.ly = look.y0 = e.clientY; look.t0 = e.timeStamp; look.tap = e.target === $('touch') };
-const stickMove = e => { let x = e.clientX - stick.bx, y = e.clientY - stick.by; const l = Math.hypot(x, y), m = 58; if (l > m) { x *= m / l; y *= m / l } stick.x = x / m; stick.y = -y / m; if (Math.hypot(stick.x, stick.y) < .12) stick.x = stick.y = 0; knob(stick.bx + x, stick.by + y) };
+const stickMove = e => { let x = e.clientX - stick.bx, y = e.clientY - stick.by; const l = Math.hypot(x, y), m = 58 * K; if (l > m) { x *= m / l; y *= m / l } stick.x = x / m; stick.y = -y / m; if (Math.hypot(stick.x, stick.y) < .12) stick.x = stick.y = 0; knob(stick.bx + x, stick.by + y) };
 addEventListener('pointermove', e => { if (e.pointerId === stick.id) stickMove(e); else if (e.pointerId === look.id || e.pointerType === 'mouse' && !e.buttons && state === 'run' && look.lx) { look.x += e.clientX - look.lx; look.y += e.clientY - look.ly; look.lx = e.clientX; look.ly = e.clientY } else if (e.pointerType === 'mouse') { look.lx = e.clientX; look.ly = e.clientY } });
 const up = e => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; home() } if (e.pointerId === look.id) { look.id = null; if (e.type === 'pointerup' && look.tap && fireSide === 0 && stick.id !== null && e.timeStamp - look.t0 < 200 && Math.hypot(e.clientX - look.x0, e.clientY - look.y0) < 9) fire() } for (const b of ['fire', 'fire2']) if ($(b).pid === e.pointerId) $(b).classList.remove('on') }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
 const fire = () => { if (run && state === 'run') { run.fireT = .6; shoot() } }; for (const b of ['fire', 'fire2']) $(b).addEventListener('pointerdown', e => { e.preventDefault(); $(b).pid = e.pointerId; $(b).classList.add('on'); fire(); if (b === 'fire2' && look.id === null && e.pointerType !== 'mouse') grab(e) });
