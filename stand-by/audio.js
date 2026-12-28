@@ -2,6 +2,7 @@ let ctx, buf = {}, master, windNode, on = true;
 const N = ['shot0','shot1','shot2','beep','steel','magout','magin','rack','click','holster','casing','step0','step1','step2','step3','paper','dirt','wind','v_makeready','v_ready','v_standby','v_finished','v_clear','v_rangeclear'];
 const raw = {};
 export const preload = () => Promise.all(N.map(async n => { try { raw[n] = await (await fetch('a/' + n + '.mp3')).arrayBuffer() } catch (e) { console.warn('sound', n, e) } }));
+export const wake = () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}) };
 export async function unlock() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = on ? 1 : 0;

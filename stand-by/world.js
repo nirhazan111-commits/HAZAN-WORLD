@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from './three.module.min.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
 const hs = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s) };

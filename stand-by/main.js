@@ -1,4 +1,4 @@
-import * as T from 'three';
+import * as T from './three.module.min.js';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 import { STAGES } from './stages.js';
 import { World, V, height, cv } from './world.js';
@@ -33,7 +33,8 @@ async function load() {
 }
 function setStage(s) { st = s; world.build(s); buildMark() }
 function pick(w) { who = w; store.set('who2', w); for (const k in actors) actors[k].g.visible = false; me = actors[w]; ro = actors[w === 's2' ? 'r3' : 'r2']; me.g.visible = true; ro.g.visible = state !== 'menu' && state !== 'load'; document.querySelectorAll('#who button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)) }
-function resize() { W = innerWidth; H = innerHeight; layout(); if (stick.id === null) home() }
+let SL = 0; const nx = () => 98 + SL;
+function resize() { W = innerWidth; H = innerHeight; SL = $('sl').offsetWidth; layout(); if (stick.id === null) home() }
 function layout() { const h = state === 'replay' ? H - $('pan').offsetHeight : H; R.setPixelRatio(dpr); R.setSize(W, h); cam.aspect = W / h; cam.updateProjectionMatrix(); vh = h } let vh = innerHeight; addEventListener('resize', resize);
 
 // ---------- menu ----------
@@ -120,7 +121,7 @@ function results() {
   const old = best[st.id], rec = !old || hf > old.hf; if (rec && hf > 0) { best[st.id] = { hf, cls: cls[0] }; store.set('best', best) }
   $('rt').innerHTML = `${T_.toFixed(2)}<small style="font-size:15px;opacity:.7"> s</small>`; $('rc').innerHTML = Object.entries(cnt).filter(([, n]) => n).map(([k, n]) => `<span style="color:${COL[k]}">${n}${{ S: ' steel', M: ' miss', NS: ' no-shoot' }[k] || k}</span>`).join(' ') + `<span style="font-weight:600;opacity:.8"> ${pts} points</span>`; $('rh').textContent = `HF ${hf.toFixed(2)}${rec && old ? ' best' : ''}`;
   const X = [[0, 0], [40, 46], [60, 63], [75, 76], [85, 86], [95, 95], [100, 100]]; let pos = 100; for (let i = 1; i < X.length; i++) if (pc <= X[i][0]) { pos = X[i - 1][1] + (X[i][1] - X[i - 1][1]) * (pc - X[i - 1][0]) / (X[i][0] - X[i - 1][0]); break } $('bar').firstElementChild.style.width = pos + '%'; $('cls').innerHTML = CLASSES.map(c => `<span style="left:${c[2]}%" class="${c === cls ? 'me' : ''}">${c[0]}</span>`).join(''); $('note').textContent = coach(cnt, T_);
-  rep = { t: 0, end: Math.min(run.stop, (run.shots.at(-1)?.t ?? run.stop) + .7), play: true, yaw: run.frames[0]?.[3] || 0, i: 0, sh: 0, map: 0, off: V(0, 0, 0) }; show('res'); timeline(); layout(); tracers(); swapLabels(false); world.pose(0, run.swingAt); me.onStep = null
+  rep = { t: 0, end: Math.min(run.stop, (run.shots[run.shots.length - 1]?.t ?? run.stop) + .7), play: true, yaw: run.frames[0]?.[3] || 0, i: 0, sh: 0, map: 0, off: V(0, 0, 0) }; show('res'); timeline(); layout(); tracers(); swapLabels(false); world.pose(0, run.swingAt); me.onStep = null
 }
 function coach(c, T_) { const S = run.shots, tips = []; let still = 0; for (let i = 1; i < run.frames.length; i++) { const f = run.frames[i], sp = Math.hypot(f[5], f[6]), dt = f[0] - run.frames[i - 1][0]; if (sp < .35 && f[0] > (S[0]?.t || 0) && !S.some(s => Math.abs(s.t - f[0]) < .33)) still += dt } if (st.id !== 'triple') tips.push([still, `Stood still instead of walking, ${still.toFixed(1)} s in all`]); else tips.push([still * .6, `Slow between shots, ${still.toFixed(1)} s in all`]); const r = run.reloads.reduce((a, [x, y]) => a + run.frames.filter(f => f[0] >= x && f[0] <= y && Math.hypot(f[5], f[6]) < .8).length / 40, 0); if (st.id !== 'triple') tips.push([r, `Reloaded standing still, ${r.toFixed(1)} s in all`]); if (S[0]) tips.push([S[0].t - 1.25, `Slow first shot, ${S[0].t.toFixed(2)} s after the beep`]); const hf = st.hhf; tips.push([c.M * 15 / hf, `${c.M} ${c.M === 1 ? 'miss' : 'misses'} cost ${c.M * 15} points`]); tips.push([c.NS * 10 / hf, `${c.NS} no-shoot ${c.NS === 1 ? 'hit' : 'hits'} cost ${c.NS * 10} points`]); tips.push([(c.C * 2 + c.D * 4) / hf, `Hits outside the A zone cost ${c.C * 2 + c.D * 4} points`]); tips.sort((a, b) => b[0] - a[0]); return tips[0][0] > .15 ? tips[0][1] : 'Clean run. Nothing big to fix.' }
 const ARW = '<svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 5h11M8 1l4 4-4 4"/></svg>', txt = s => `${s.zone === 'S' ? '' : s.zone + ' '}${s.kind === 'draw' ? 'Draw ' : s.kind === 'transition' ? ARW + ' ' : ''}${s.split.toFixed(2)}`;
@@ -143,8 +144,8 @@ function mapCam() { if (rep.mc && rep.mc.w === W && rep.mc.h === vh) return rep.
 
 // ---------- input ----------
 const stick = { x: 0, y: 0, id: null, bx: 0, by: 0 }, look = { x: 0, y: 0, id: null, lx: 0, ly: 0 }, key = {};
-const home = () => { const y = H - 118, x = 98; stick.bx = x; stick.by = y; knob(x, y) }, knob = (x, y) => { $('base').style.transform = `translate(${stick.bx}px,${stick.by}px)`; $('knob').style.transform = `translate(${x}px,${y}px)` };
-$('touch').addEventListener('pointerdown', e => { if (state === 'clear' && run.clock > 1) { results(); return } if (state !== 'run' && state !== 'pre') return; e.preventDefault(); if (e.pointerType === 'mouse') { if (e.button === 0) { fire(); look.id = e.pointerId; look.lx = e.clientX; look.ly = e.clientY } return } if (stick.id === null && Math.hypot(e.clientX - 98, e.clientY - (H - 118)) < 104) { stick.id = e.pointerId; stick.bx = clamp(e.clientX, 72, 130); stick.by = clamp(e.clientY, H - 150, H - 80); stickMove(e) } else if (look.id === null) grab(e) });
+const home = () => { const y = H - 118, x = nx(); stick.bx = x; stick.by = y; knob(x, y) }, knob = (x, y) => { $('base').style.transform = `translate(${stick.bx}px,${stick.by}px)`; $('knob').style.transform = `translate(${x}px,${y}px)` };
+$('touch').addEventListener('pointerdown', e => { if (state === 'clear' && run.clock > 1) { results(); return } if (state !== 'run' && state !== 'pre') return; e.preventDefault(); if (e.pointerType === 'mouse') { if (e.button === 0) { fire(); look.id = e.pointerId; look.lx = e.clientX; look.ly = e.clientY } return } if (stick.id === null && Math.hypot(e.clientX - nx(), e.clientY - (H - 118)) < 104) { stick.id = e.pointerId; stick.bx = clamp(e.clientX, 72 + SL, 130 + SL); stick.by = clamp(e.clientY, H - 150, H - 80); stickMove(e) } else if (look.id === null) grab(e) });
 // aiming finger: it never touches the stick. With the fire button on the left, a quick tap while moving also fires
 const grab = e => { look.id = e.pointerId; look.lx = look.x0 = e.clientX; look.ly = look.y0 = e.clientY; look.t0 = e.timeStamp; look.tap = e.target === $('touch') };
 const stickMove = e => { let x = e.clientX - stick.bx, y = e.clientY - stick.by; const l = Math.hypot(x, y), m = 58; if (l > m) { x *= m / l; y *= m / l } stick.x = x / m; stick.y = -y / m; if (Math.hypot(stick.x, stick.y) < .12) stick.x = stick.y = 0; knob(stick.bx + x, stick.by + y) };
@@ -155,8 +156,13 @@ const setSide = v => { fireSide = v; store.set('side', v); $('hud').dataset.side
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); key[{ arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' }[k] || k] = true; if (state === 'run') { if (k === ' ') { e.preventDefault(); if (!e.repeat) fire() } if (k === 'r') reload() } }); addEventListener('keyup', e => { const k = e.key.toLowerCase(); key[{ arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' }[k] || k] = false }); addEventListener('blur', () => { for (const k in key) key[k] = false }); addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('visibilitychange', () => { last = 0 });
 
 // ---------- loop ----------
-let last = 0, slow = 0, fast = 0;
+let last = 0;
 function frame(dt) { tNow += dt; if (state === 'menu') { const x = 3, z = 4.2, land = W > H, b = .5 + Math.sin(tNow * .25) * .3; me.update(dt, { x, z, yaw: .95, pitch: 0, vx: 0, vz: 0, mode: 'aim', k: 0 }); const f = V(Math.sin(b), 0, Math.cos(b)); cam.up.set(0, 1, 0); cam.position.set(x, 0, z).addScaledVector(f, land ? 2.7 : 3.4).setY(1.62); if (land) cam.lookAt(x - f.z * 1.0, 1.1, z + f.x * 1.0); else cam.lookAt(x + .16, .96, z) } else if (state === 'replay') replay(dt); else step(dt); fx(dt); world.dome.position.copy(cam.position).setY(0); if (!window.__skip) R.render(scene, cam) }
-function loop(t) { requestAnimationFrame(loop); if (window.__manual) return; const raw = last ? (t - last) / 1000 : .016; last = t; frame(Math.min(.05, raw)); if (raw > .026) { slow++; fast = 0 } else slow = Math.max(0, slow - .5); if (slow > 45 && dpr > .9) { dpr = Math.max(.9, dpr - .25); slow = 0; layout() } }
+// Slow phones: first fewer pixels, then a smaller shadow map. If fewer pixels do not help (a phone locked to 30 fps), sharpness comes back.
+const q = { n: 0, sum: 0, was: 0, full: dpr, step: 0 };
+function tune(raw) { if (q.step > 5 || raw > .4) return; q.sum += raw; if (++q.n < 8 || q.n < 70 && q.sum < 2) return; const a = q.sum / q.n; q.n = q.sum = 0; if (a < .024) { q.was = 0; return } if (q.was && a > q.was * .93) { q.step = 6; if (a < .037) dpr = q.full; const m = world.sun.shadow; m.mapSize.set(1024, 1024); if (m.map) { m.map.dispose(); m.map = null } layout(); return } if (dpr <= .75) { q.step = 6; return } q.was = a; q.step++; dpr = Math.max(.75, dpr - .35); layout() }
+$('c').addEventListener('webglcontextrestored', () => location.reload());
+document.addEventListener('pointerdown', () => { if (state !== 'load') A.wake() }, true);
+function loop(t) { requestAnimationFrame(loop); if (window.__manual) return; const raw = last ? (t - last) / 1000 : .016; last = t; frame(Math.min(.05, raw)); tune(raw) }
 if (window.__test) window.__t = { frame, begin, results, finish, shoot, reload, get run() { return run }, get rep() { return rep }, get state() { return state }, STAGES, setStage, pick, stick, look, get world() { return world }, blocked, aimPoint, done, eye, setAim: v => aimMode = v, setView, R, get me() { return me }, cam };
 load().catch(e => { console.error(e); $('load').innerHTML = '<b>The range did not load.</b><span>Close the page and open it again.</span>' });
