@@ -17,7 +17,7 @@ let dpr = Math.min(devicePixelRatio || 1, 2); const scene = new T.Scene(), cam =
 let W, H, world, me, ro, actors = {}, st = STAGES[0], state = 'load', run = null, rep = null, tNow = 0, who = store.get('who2', 's1'), aimMode = store.get('aim', 1), view = store.get('view', 1), fireSide = store.get('side', 0), sound = store.get('snd', true), best = store.get('best', {}); const AIM = ['Aim: manual', 'Aim: assist', 'Aim: auto'];
 
 // ---------- gyro settings ----------
-let gyro = store.get('gyro', false), gsens = clamp(+store.get('gsens', 1) || 1, .2, 4);
+let gyro = store.get('gyro', false), gsens = clamp(+store.get('gsens', 1) || 1, .2, 6);
 function gyroUi(note) { $('gon').textContent = gyro ? 'On' : 'Off'; $('gon').setAttribute('aria-pressed', gyro); $('gs').value = gsens; $('gsv').textContent = gsens.toFixed(1) + '×'; $('gnote').textContent = note || '' }
 const gyroStart = async () => gyro && G.start(); // from a tap, before anything else is awaited
 async function gyroSet(v) { gyro = v; let note = ''; if (v && !await G.start()) { gyro = false; note = 'The phone did not allow motion sensors.' } if (!gyro) G.stop(); store.set('gyro', gyro); gyroUi(note); if (gyro) setTimeout(() => { if (gyro && !G.turn.seen) gyroUi('No movement from the sensor yet. Turn the phone, or check that it has a gyroscope.') }, 1500) }
@@ -148,7 +148,9 @@ function step(dt) {
   run.clock += dt; while (run.script?.length && run.clock >= run.script[0][0]) run.script.shift()[1](); if (state !== 'pre' && state !== 'run' && state !== 'clear') return; const live = state === 'run'; if (live) run.t = run.t0 != null ? clockAt(performance.now() - behind * 1000) : run.t + dt;
   run.kp *= Math.exp(-9 * dt); run.ky *= Math.exp(-9 * dt);
   // aim
-  const o = eye(); if (state !== 'clear') { let fr = 1; const tg = target; if (aimMode && tg) fr = .7; const sens = .0036 * (W > H ? 1 : 1.12); run.yaw -= look.x * sens * fr; run.pitch = clamp(run.pitch - look.y * sens * fr, -.55, .5); const gy = gyro ? G.turn.yaw * gsens : 0, gp = gyro ? G.turn.pitch * gsens : 0, gm = Math.hypot(gy, gp); run.yaw += gy * fr; run.pitch = clamp(run.pitch + gp * fr, -.55, .5); if (aimMode && live) assist(dt, Math.hypot(look.x, look.y) + (gm > .004 ? gm / .0036 : 0)) /* a steady hand is not "moving" */ } look.x = look.y = 0; G.clear();
+  const o = eye(); if (state !== 'clear') { let fr = 1; const tg = target; if (aimMode && tg) fr = .7; const sens = .0036 * (W > H ? 1 : 1.12); run.yaw -= look.x * sens * fr; run.pitch = clamp(run.pitch - look.y * sens * fr, -.55, .5); const gy = gyro ? G.turn.yaw * gsens : 0, gp = gyro ? G.turn.pitch * gsens : 0; run.yaw += gy; run.pitch = clamp(run.pitch + gp, -.55, .5); // the phone moves the aim one to one: no slowdown over targets
+    // whoever aims with the gyro is never pulled: assist stays out of the way, and auto waits until the phone is still
+    const byGyro = gyro && G.turn.seen, turning = byGyro && Math.hypot(G.turn.yaw, G.turn.pitch) > .02 * dt; if (aimMode && live && !(byGyro && aimMode === 1)) assist(dt, Math.hypot(look.x, look.y) + (turning ? 1 : 0)) } look.x = look.y = 0; G.clear();
   // move
   let ix = stick.x + (key.d ? 1 : 0) - (key.a ? 1 : 0), iy = stick.y + (key.w ? 1 : 0) - (key.s ? 1 : 0), m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; m = 1 } const fx_ = Math.sin(run.yaw), fz = Math.cos(run.yaw), top = live ? (run.mode === 'aim' && run.fireT > 0 ? 3 : 4.7) : 0; const tx = (fx_ * iy - fz * ix) * top, tz = (fz * iy + fx_ * ix) * top, k = damp(m > .05 ? 7 : 11, dt); run.vx += (tx - run.vx) * k; run.vz += (tz - run.vz) * k; run.fireT = (run.fireT || 0) - dt; slideMove(run.vx * dt, run.vz * dt, dt); const sp = Math.hypot(run.vx, run.vz);
   // modes
